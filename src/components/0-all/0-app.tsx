@@ -4,11 +4,13 @@ import { AppPages } from '../5-welcome';
 import { Header } from '../1-header';
 import { MainBody } from '../2-main';
 import { Section3_Footer } from '../3-footer';
+import { DropItDoc, doSetFilesFrom_Dnd_Atom } from '../2-main/editor';
 
 export function App() {
     return (<>
         <Toaster />
         <AllDialogs />
+        <DropItDoc doSetFilesFromDropAtom={doSetFilesFrom_Dnd_Atom} />
 
         <AppPages>
             <main className="min-h-screen text-xs bg-background grid grid-rows-[auto_1fr_auto]">

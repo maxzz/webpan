@@ -4,34 +4,34 @@ overview: Add the application's main part as a self-contained editor under src/c
 todos:
   - id: model-pure-logic
     content: "Feature model: types, Pixi JSON parser, A/B/C grouping, classifier/pairer, grid auto-detect + unit tests"
-    status: pending
+    status: completed
   - id: decode-layer
     content: "Decode layer: ImageDecoder animated frames with <img> fallback, sprite slicing (rotated/trimmed), thumbnails"
-    status: pending
+    status: completed
   - id: store-atoms
     content: "Jotai store: documents/tabs atoms, playback rAF ticker atom, open/export write atoms"
-    status: pending
+    status: completed
   - id: dnd-copy
     content: Copy ui-drop-it-doc.tsx into feature 2-dnd/ with local atom type; implement doSetFilesFromDropAtom
-    status: pending
+    status: completed
   - id: open-dialog-flow
     content: "Open-confirm dialog: new-tab vs replace, sequence-vs-tabs, grid confirm, per-file A/B/C"
-    status: pending
+    status: completed
   - id: player-ui
     content: "Player UI: tabs bar, preview canvas, transport, filmstrip, empty state with file picker"
-    status: pending
+    status: completed
   - id: indexeddb-persistence
     content: IndexedDB persistence + restore-on-load for tabs/documents
-    status: pending
+    status: completed
   - id: export-frames
     content: "Export: current-frame PNG and all-frames ZIP (jszip + manifest)"
-    status: pending
+    status: completed
   - id: mount-and-settings
     content: Mount in 0-app.tsx / 0-main-all.tsx; persisted playerDefaults in 1-ui-settings.ts + Options dialog select
-    status: pending
+    status: completed
   - id: verify
     content: "Verify: tsc/build, vitest, manual Chrome matrix + Firefox fallback smoke test"
-    status: pending
+    status: completed
 isProject: false
 ---
 

@@ -18,6 +18,35 @@ function isWelcomeTransition(value: unknown): value is WelcomeTransition {
     return Object.values<unknown>(WelcomeTransition).includes(value);
 }
 
+/** Default Pixi-spritesheet grouping for newly opened files (see editor/0-model). */
+export type PlayerGroupingMode = 'A' | 'B' | 'C';
+
+export interface PlayerDefaults {
+    groupingMode: PlayerGroupingMode; // A: by prefix, B: single natural-sorted, C: JSON order
+    defaultFrameDurationMs: number;   // Used when a source provides no frame durations
+}
+
+function isPlayerGroupingMode(value: unknown): value is PlayerGroupingMode {
+    return value === 'A' || value === 'B' || value === 'C';
+}
+
+const DEFAULT_PLAYER_DEFAULTS: PlayerDefaults = {
+    groupingMode: 'A',
+    defaultFrameDurationMs: 100,
+};
+
+function getValidPlayerDefaults(value: unknown): PlayerDefaults {
+    if (!value || typeof value !== 'object') {
+        return { ...DEFAULT_PLAYER_DEFAULTS };
+    }
+    const parsed = value as Partial<PlayerDefaults>;
+    const duration = parsed.defaultFrameDurationMs;
+    return {
+        groupingMode: isPlayerGroupingMode(parsed.groupingMode) ? parsed.groupingMode : DEFAULT_PLAYER_DEFAULTS.groupingMode,
+        defaultFrameDurationMs: typeof duration === 'number' && Number.isFinite(duration) && duration > 0 ? duration : DEFAULT_PLAYER_DEFAULTS.defaultFrameDurationMs,
+    };
+}
+
 export interface AppSettings {
     theme: ThemeMode;            // Theme mode
     showWelcome: boolean;        // Show the Welcome page at startup
@@ -25,6 +54,7 @@ export interface AppSettings {
     showFooter: boolean;         // Show footer in main layout
     panelSizes: PanelSizes;      // ResizablePanelGroup panel sizes
     expandedSections: string[];  // Expanded accordion sections by name
+    playerDefaults: PlayerDefaults; // Animation-player defaults (editor/)
 }
 
 const DEFAULT_SETTINGS: AppSettings = {
@@ -34,6 +64,7 @@ const DEFAULT_SETTINGS: AppSettings = {
     showFooter: true,
     panelSizes: getValidPanelSizes(),
     expandedSections: ['resizable-panels', 'pierre-trees'],
+    playerDefaults: { ...DEFAULT_PLAYER_DEFAULTS },
 };
 
 // Load settings from localStorage
@@ -51,6 +82,7 @@ function loadSettings(): AppSettings {
                 welcomeTransition: isWelcomeTransition(parsed.welcomeTransition) ? parsed.welcomeTransition : DEFAULT_SETTINGS.welcomeTransition,
                 panelSizes: getValidPanelSizes(parsed.panelSizes),
                 expandedSections: parsed.expandedSections ?? DEFAULT_SETTINGS.expandedSections,
+                playerDefaults: getValidPlayerDefaults(parsed.playerDefaults),
             };
         }
     } catch (e) {

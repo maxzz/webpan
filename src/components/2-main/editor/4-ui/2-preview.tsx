@@ -1,0 +1,120 @@
+import { useAtomValue, useSetAtom } from "jotai";
+import { motion } from "motion/react";
+import { Label } from "@/ui/shadcn/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/shadcn/select";
+import { type GroupingMode } from "../0-model/0-types";
+import { activeDocumentAtom, activeSequenceAtom, regroupActiveDocumentAtom } from "../1-store/0-documents-atoms";
+import { activePlaybackAtom, selectSequenceAtom } from "../1-store/1-player-atoms";
+
+const checkerStyle = {
+    backgroundImage: 'repeating-conic-gradient(rgba(128,128,128,0.25) 0% 25%, transparent 0% 50%)',
+    backgroundSize: '16px 16px',
+} as const;
+
+export function Preview() {
+    const doc = useAtomValue(activeDocumentAtom);
+    const sequence = useAtomValue(activeSequenceAtom);
+    const playback = useAtomValue(activePlaybackAtom);
+    const selectSequence = useSetAtom(selectSequenceAtom);
+    const regroup = useSetAtom(regroupActiveDocumentAtom);
+
+    if (!doc || !sequence) {
+        return <div className="size-full text-xs text-muted-foreground grid place-items-center">No document</div>;
+    }
+
+    const frame = sequence.frames[playback?.frameIndex ?? 0] ?? sequence.frames[0];
+    const showSequenceSelect = doc.sequences.length > 1;
+
+    return (
+        <div className="size-full min-h-0 flex flex-col">
+            {(showSequenceSelect || doc.kind === 'sprite-json' || doc.kind === 'sequence') && (
+                <div className="shrink-0 px-3 py-2 border-b flex flex-wrap items-center gap-3">
+                    {showSequenceSelect && (
+                        <div className="flex items-center gap-2">
+                            <Label className="text-xs" htmlFor="editor-sequence-select">Sequence</Label>
+                            <Select value={sequence.id} onValueChange={(value) => selectSequence(value)}>
+                                <SelectTrigger id="editor-sequence-select" size="sm" className="min-w-36">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent position="popper" align="start">
+                                    {doc.sequences.map((seq) => (
+                                        <SelectItem key={seq.id} value={seq.id}>
+                                            {seq.name} ({seq.frames.length})
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+                    )}
+                    {(doc.kind === 'sprite-json' || doc.kind === 'sequence') && (
+                        <div className="flex items-center gap-2">
+                            <Label className="text-xs" htmlFor="editor-grouping-select">Grouping</Label>
+                            <Select
+                                value={doc.groupingMode}
+                                onValueChange={(value) => {
+                                    regroup(value as GroupingMode);
+                                    selectSequence('seq-0');
+                                }}
+                            >
+                                <SelectTrigger id="editor-grouping-select" size="sm" className="min-w-44">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent position="popper" align="start">
+                                    <SelectItem value="A">A — Group by prefix</SelectItem>
+                                    <SelectItem value="B">B — Single sorted sequence</SelectItem>
+                                    <SelectItem value="C">C — JSON order</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+                    )}
+                    <span className="ml-auto text-xs text-muted-foreground truncate" title={doc.title}>{doc.title}</span>
+                </div>
+            )}
+
+            <motion.div
+                key={doc.id}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.15 }}
+                className="p-4 min-h-0 overflow-hidden flex-1 grid place-items-center"
+                style={checkerStyle}
+            >
+                {doc.fallbackUrl || frame?.fallbackUrl ? (
+                    <img
+                        src={doc.fallbackUrl ?? frame?.fallbackUrl ?? undefined}
+                        alt={doc.title}
+                        className="max-w-full max-h-full object-contain"
+                    />
+                ) : frame ? (
+                    <canvas
+                        ref={(node) => {
+                            if (!node) return;
+                            const source = frame.canvas ?? frame.bitmap;
+                            if (!source) return;
+                            if (node.width !== frame.width || node.height !== frame.height) {
+                                node.width = frame.width;
+                                node.height = frame.height;
+                            }
+                            const ctx = node.getContext('2d');
+                            if (!ctx) return;
+                            ctx.clearRect(0, 0, node.width, node.height);
+                            ctx.drawImage(source, 0, 0);
+                        }}
+                        className="max-w-full max-h-full object-contain"
+                    />
+                ) : (
+                    <span className="text-xs text-muted-foreground">No frames</span>
+                )}
+            </motion.div>
+
+            {frame && (
+                <div className="shrink-0 px-3 py-1.5 text-xs text-muted-foreground border-t flex items-center gap-3">
+                    <span className="truncate" title={frame.name}>{frame.name}</span>
+                    <span className="shrink-0">{frame.width}×{frame.height}</span>
+                    <span className="shrink-0">{frame.durationMs} ms</span>
+                    {doc.fallbackUrl && <span className="shrink-0 text-orange-600">img fallback — no frame access</span>}
+                </div>
+            )}
+        </div>
+    );
+}

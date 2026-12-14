@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { useAtom } from "jotai";
 import { useSnapshot } from "valtio";
-import { appSettings, WelcomeTransition } from "@/store/1-ui-settings";
+import { appSettings, WelcomeTransition, type PlayerGroupingMode } from "@/store/1-ui-settings";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/ui/shadcn/dialog";
 import { Label } from "@/ui/shadcn/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/shadcn/select";
@@ -24,6 +24,7 @@ export function OptionsDialog() {
 
                 <div className="px-4 py-4 flex flex-col gap-4">
                     <WelcomeTransitionSelect />
+                    <PlayerGroupingSelect />
                 </div>
             </DialogContent>
         </Dialog>
@@ -58,6 +59,41 @@ function WelcomeTransitionSelect() {
         </div>
     );
 }
+
+function PlayerGroupingSelect() {
+    const { groupingMode } = useSnapshot(appSettings).playerDefaults;
+    const id = useId();
+
+    return (
+        <div className="flex items-center justify-between gap-4">
+            <Label htmlFor={id}>
+                Default Pixi grouping
+            </Label>
+
+            <Select value={groupingMode} onValueChange={(value) => { appSettings.playerDefaults.groupingMode = value as PlayerGroupingMode; }}>
+                <SelectTrigger id={id} className="min-w-36" size="sm">
+                    <SelectValue />
+                </SelectTrigger>
+
+                <SelectContent position="popper" align="end">
+                    {GROUPING_ITEMS.map(
+                        ([label, value]) => (
+                            <SelectItem value={value} key={value}>
+                                {label}
+                            </SelectItem>
+                        )
+                    )}
+                </SelectContent>
+            </Select>
+        </div>
+    );
+}
+
+const GROUPING_ITEMS: readonly (readonly [label: string, value: PlayerGroupingMode])[] = [
+    ["A — Group by prefix", 'A'],
+    ["B — Single sorted sequence", 'B'],
+    ["C — JSON order", 'C'],
+];
 
 const TRANSITION_ITEMS: readonly (readonly [label: string, value: WelcomeTransition])[] = [
     ["Split into quarters", WelcomeTransition.quadrants],
