@@ -1,0 +1,47 @@
+import { useAtomValue } from "jotai";
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/ui/shadcn/resizable";
+import { hasDocumentsAtom } from "../1-store/0-documents-atoms";
+import { playerTickerAtom } from "../1-store/1-player-atoms";
+import { restoreDocumentsAtom } from "../1-store/5-restore";
+import { OpenConfirmDialog } from "../5-dialogs/0-open-confirm-dialog";
+import { TabsBar } from "./1-tabs-bar";
+import { Preview } from "./2-preview";
+import { Transport } from "./3-transport";
+import { Filmstrip } from "./4-filmstrip";
+import { EmptyState } from "./5-empty-state";
+
+/**
+ * Editor root: the core of the application's UI.
+ * Subscribing to restoreDocumentsAtom/playerTickerAtom mounts the
+ * IndexedDB restore and the rAF playback ticker (both atom onMounts).
+ */
+export function Editor() {
+    useAtomValue(restoreDocumentsAtom);
+    useAtomValue(playerTickerAtom);
+    const hasDocuments = useAtomValue(hasDocumentsAtom);
+
+    return (
+        <div className="size-full min-h-0 text-xs bg-background flex flex-col">
+            <TabsBar />
+            {hasDocuments ? (
+                <ResizablePanelGroup orientation="horizontal" defaultLayout={{ preview: 68, filmstrip: 32 }} className="min-h-0 flex-1">
+                    <ResizablePanel id="preview" minSize={35}>
+                        <div className="size-full min-h-0 flex flex-col">
+                            <div className="min-h-0 flex-1">
+                                <Preview />
+                            </div>
+                            <Transport />
+                        </div>
+                    </ResizablePanel>
+                    <ResizableHandle withHandle />
+                    <ResizablePanel id="filmstrip" minSize={18}>
+                        <Filmstrip />
+                    </ResizablePanel>
+                </ResizablePanelGroup>
+            ) : (
+                <EmptyState />
+            )}
+            <OpenConfirmDialog />
+        </div>
+    );
+}

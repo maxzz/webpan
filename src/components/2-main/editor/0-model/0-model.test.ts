@@ -1,0 +1,138 @@
+import { describe, expect, it } from "vitest";
+import { parsePixiSheet } from "./1-pixi-json";
+import { buildSequences, framePrefix } from "./2-grouping";
+import { detectGrid, gridRects } from "./3-grid-detect";
+import { baseNameNoExt, classifyFiles, matchAtlasImage, matchSeparateFrames } from "./4-classify";
+import { advancePlayback } from "./5-playback";
+import { type RawFrameSpec } from "./0-types";
+
+function spec(name: string): RawFrameSpec {
+    return { id: name, name, durationMs: 100, width: 8, height: 8, blobKey: 'k' };
+}
+
+describe('parsePixiSheet', () => {
+    it('parses a TexturePacker/Pixi sheet with defaults', () => {
+        const sheet = parsePixiSheet({
+            frames: {
+                'walk_00.png': { frame: { x: 0, y: 0, w: 16, h: 20 }, rotated: false, trimmed: false },
+                'walk_01.png': { frame: { x: 20, y: 0, w: 10, h: 12 }, rotated: true, trimmed: true, spriteSourceSize: { x: 2, y: 3, w: 10, h: 12 }, sourceSize: { w: 16, h: 20 } },
+            },
+            meta: { image: 'sheet.png', size: { w: 64, h: 32 }, scale: '1' },
+        });
+        expect(sheet.metaImage).toBe('sheet.png');
+        expect(sheet.frames).toHaveLength(2);
+        expect(sheet.frames[0]).toMatchObject({ name: 'walk_00.png', rotated: false, sourceSize: { w: 16, h: 20 } });
+        expect(sheet.frames[1]).toMatchObject({ name: 'walk_01.png', rotated: true, trimmed: true, spriteSourceSize: { x: 2, y: 3, w: 10, h: 12 } });
+    });
+
+    it('rejects invalid sheets', () => {
+        expect(() => parsePixiSheet({})).toThrow();
+        expect(() => parsePixiSheet({ frames: {} })).toThrow();
+        expect(() => parsePixiSheet({ frames: { 'a.png': { frame: { x: 0, y: 0, w: 0, h: 4 } } } })).toThrow();
+    });
+});
+
+describe('grouping', () => {
+    it('framePrefix strips extension and trailing number', () => {
+        expect(framePrefix('walk_02.png')).toBe('walk');
+        expect(framePrefix('run-3')).toBe('run');
+        expect(framePrefix('idle')).toBe('idle');
+        expect(framePrefix('1.png')).toBe('1');
+    });
+
+    it('A groups by prefix and natural-sorts', () => {
+        const seqs = buildSequences([spec('run_10.png'), spec('walk_02.png'), spec('run_2.png'), spec('walk_01.png')], 'A');
+        expect(seqs.map((s) => s.name)).toEqual(['run', 'walk']);
+        expect(seqs[0]?.frames.map((f) => f.name)).toEqual(['run_2.png', 'run_10.png']);
+    });
+
+    it('A with a single prefix degenerates to B', () => {
+        const seqs = buildSequences([spec('walk_10.png'), spec('walk_2.png')], 'A');
+        expect(seqs).toHaveLength(1);
+        expect(seqs[0]?.frames.map((f) => f.name)).toEqual(['walk_2.png', 'walk_10.png']);
+    });
+
+    it('B natural-sorts all, C keeps order', () => {
+        const frames = [spec('b10.png'), spec('a2.png')];
+        expect(buildSequences(frames, 'B')[0]?.frames.map((f) => f.name)).toEqual(['a2.png', 'b10.png']);
+        expect(buildSequences(frames, 'C')[0]?.frames.map((f) => f.name)).toEqual(['b10.png', 'a2.png']);
+    });
+});
+
+describe('detectGrid', () => {
+    function rasterWithGutters(width: number, height: number, cols: number, rows: number): Uint8ClampedArray {
+        const data = new Uint8ClampedArray(width * height * 4);
+        const cellW = width / cols;
+        const cellH = height / rows;
+        for (let y = 0; y < height; y++) {
+            for (let x = 0; x < width; x++) {
+                const onVBoundary = cols > 1 && x % cellW === 0;
+                const onHBoundary = rows > 1 && y % cellH === 0;
+                const alpha = (onVBoundary || onHBoundary) ? 0 : 255;
+                const i = (y * width + x) * 4;
+                data[i] = 200; data[i + 1] = 0; data[i + 2] = 0; data[i + 3] = alpha;
+            }
+        }
+        return data;
+    }
+
+    it('detects a 3x2 grid with transparent gutters', () => {
+        const got = detectGrid({ width: 48, height: 32, data: rasterWithGutters(48, 32, 3, 2) });
+        expect(got?.cols).toBe(3);
+        expect(got?.rows).toBe(2);
+    });
+
+    it('returns null for a fully opaque image', () => {
+        const data = new Uint8ClampedArray(16 * 16 * 4).fill(255);
+        expect(detectGrid({ width: 16, height: 16, data })).toBeNull();
+    });
+
+    it('gridRects tiles row-major', () => {
+        expect(gridRects(10, 6, 2, 2)).toEqual([
+            { x: 0, y: 0, w: 5, h: 3 }, { x: 5, y: 0, w: 5, h: 3 },
+            { x: 0, y: 3, w: 5, h: 3 }, { x: 5, y: 3, w: 5, h: 3 },
+        ]);
+    });
+});
+
+describe('classify/pairing', () => {
+    it('classifies by kind', () => {
+        const gif = new File(['x'], 'a.gif', { type: 'image/gif' });
+        const png = new File(['x'], 'b.png', { type: 'image/png' });
+        const json = new File(['{}'], 'c.json', { type: 'application/json' });
+        const txt = new File(['x'], 'd.txt', { type: 'text/plain' });
+        const got = classifyFiles([gif, png, json, txt]);
+        expect(got.animated.map((f) => f.name)).toEqual(['a.gif']);
+        expect(got.stills.map((f) => f.name)).toEqual(['b.png']);
+        expect(got.jsons.map((f) => f.name)).toEqual(['c.json']);
+        expect(got.others.map((f) => f.name)).toEqual(['d.txt']);
+        expect(baseNameNoExt('Sheet.PNG')).toBe('sheet');
+    });
+
+    it('matches atlas image by meta.image and separate frames by frame keys', () => {
+        const sheet = parsePixiSheet({
+            frames: { 'f1.png': { frame: { x: 0, y: 0, w: 4, h: 4 } }, 'f2.png': { frame: { x: 4, y: 0, w: 4, h: 4 } } },
+            meta: { image: 'atlas.png' },
+        });
+        const stills = classifyFiles([new File([''], 'atlas.png'), new File([''], 'f1.png'), new File([''], 'f2.png')]).stills;
+        expect(matchAtlasImage(sheet, stills)?.name).toBe('atlas.png');
+        expect(matchSeparateFrames(sheet, stills)?.map((f) => f.name)).toEqual(['f1.png', 'f2.png']);
+    });
+});
+
+describe('advancePlayback', () => {
+    const frames = [{ durationMs: 100 }, { durationMs: 100 }, { durationMs: 200 }];
+    const base = { frameIndex: 0, isPlaying: true, speed: 1, loop: true, sequenceId: 's', accMs: 0 };
+
+    it('advances by accumulated time and loops', () => {
+        expect(advancePlayback(base, frames, 150).frameIndex).toBe(1);
+        expect(advancePlayback(base, frames, 400).frameIndex).toBe(0);
+    });
+
+    it('stops at the end when loop is off and respects speed', () => {
+        const stopped = advancePlayback({ ...base, loop: false }, frames, 1000);
+        expect(stopped.frameIndex).toBe(2);
+        expect(stopped.isPlaying).toBe(false);
+        expect(advancePlayback({ ...base, speed: 2 }, frames, 60).frameIndex).toBe(1);
+    });
+});
