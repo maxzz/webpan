@@ -52,7 +52,7 @@ export interface AppSettings {
     showWelcome: boolean;        // Show the Welcome page at startup
     welcomeTransition: WelcomeTransition; // Transition between the Welcome and main pages
     showFooter: boolean;         // Show footer in main layout
-    showFrameBorder: boolean;    // Outline the displayed frame in the editor Preview (status-bar toggle)
+    showFrameBorder: boolean;    // Outline the displayed frame in the editor Preview (status-bar / Options Preview toggle)
     panelSizes: PanelSizes;      // ResizablePanelGroup panel sizes
     expandedSections: string[];  // Expanded accordion sections by name
     playerDefaults: PlayerDefaults; // Animation-player defaults (editor/)

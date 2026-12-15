@@ -1,101 +1,55 @@
-import { useId } from "react";
+import { type ComponentType, useState } from "react";
 import { useAtom } from "jotai";
-import { useSnapshot } from "valtio";
-import { appSettings, WelcomeTransition, type PlayerGroupingMode } from "@/store/1-ui-settings";
+import { TabSelect } from "@/ui/local-ui/5-tab-select";
+import { TooltipProvider } from "@/ui/shadcn/tooltip";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/ui/shadcn/dialog";
-import { Label } from "@/ui/shadcn/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/shadcn/select";
 import { isOpenOptionsDialogAtom } from "./9-types-options";
+import { Tab_General } from "./1-1-tab-general";
+import { Tab_Preview } from "./1-2-tab-preview";
 
 export function OptionsDialog() {
     const [isOpen, setIsOpen] = useAtom(isOpenOptionsDialogAtom);
+    const [tabId, setTabId] = useState<OptionsTabId>(optionsTabs[0].id);
+
+    const activeTab = optionsTabs.find((item) => item.id === tabId) ?? optionsTabs[0];
+    const Panel = activeTab.Panel;
 
     return (
-        <Dialog open={isOpen} onOpenChange={setIsOpen}>
-            <DialogContent className="p-0! max-w-sm! gap-0!" modal>
-                <DialogHeader className="px-4 py-3 text-left border-b gap-0">
-                    <DialogTitle className="text-sm">
-                        Options
-                    </DialogTitle>
-                    <DialogDescription className="sr-only">
-                        Application settings
-                    </DialogDescription>
-                </DialogHeader>
+        <TooltipProvider>
+            <Dialog open={isOpen} onOpenChange={setIsOpen}>
+                <DialogContent className="p-0! max-w-none! w-[min(40rem,calc(100vw-2rem))]! h-[min(28rem,calc(100vh-4rem))] text-xs overflow-hidden flex flex-col gap-0">
+                    <DialogHeader className="px-4 py-3 text-left border-b gap-0">
+                        <DialogTitle className="text-sm">
+                            Options
+                        </DialogTitle>
+                        <DialogDescription className="sr-only">
+                            Application settings
+                        </DialogDescription>
+                    </DialogHeader>
 
-                <div className="px-4 py-4 flex flex-col gap-4">
-                    <WelcomeTransitionSelect />
-                    <PlayerGroupingSelect />
-                </div>
-            </DialogContent>
-        </Dialog>
+                    <div className="min-h-0 flex flex-1 gap-0 overflow-hidden">
+                        <TabSelect<OptionsTabId>
+                            className="shrink-0 min-h-0 w-44 bg-muted/30 border-r overflow-y-auto"
+                            items={optionsTabs.map((item) => ({ value: item.id, label: item.label }))}
+                            orientation="vertical"
+                            value={activeTab.id}
+                            onValueChange={setTabId}
+                            aria-label="Options"
+                        />
+
+                        <div className="min-w-0 min-h-0 flex-1 overflow-y-auto px-4 py-3">
+                            <Panel />
+                        </div>
+                    </div>
+                </DialogContent>
+            </Dialog>
+        </TooltipProvider>
     );
 }
 
-function WelcomeTransitionSelect() {
-    const { welcomeTransition } = useSnapshot(appSettings);
-    const id = useId();
+type OptionsTabId = 'general' | 'preview';
 
-    return (
-        <div className="flex items-center justify-between gap-4">
-            <Label htmlFor={id}>
-                Welcome page transition
-            </Label>
-
-            <Select value={welcomeTransition} onValueChange={(value) => { appSettings.welcomeTransition = value as WelcomeTransition; }}>
-                <SelectTrigger id={id} className="min-w-36" size="sm">
-                    <SelectValue />
-                </SelectTrigger>
-
-                <SelectContent position="popper" align="end">
-                    {TRANSITION_ITEMS.map(
-                        ([label, value]) => (
-                            <SelectItem value={value} key={value}>
-                                {label}
-                            </SelectItem>
-                        )
-                    )}
-                </SelectContent>
-            </Select>
-        </div>
-    );
-}
-
-function PlayerGroupingSelect() {
-    const { groupingMode } = useSnapshot(appSettings).playerDefaults;
-    const id = useId();
-
-    return (
-        <div className="flex items-center justify-between gap-4">
-            <Label htmlFor={id}>
-                Default Pixi grouping
-            </Label>
-
-            <Select value={groupingMode} onValueChange={(value) => { appSettings.playerDefaults.groupingMode = value as PlayerGroupingMode; }}>
-                <SelectTrigger id={id} className="min-w-36" size="sm">
-                    <SelectValue />
-                </SelectTrigger>
-
-                <SelectContent position="popper" align="end">
-                    {GROUPING_ITEMS.map(
-                        ([label, value]) => (
-                            <SelectItem value={value} key={value}>
-                                {label}
-                            </SelectItem>
-                        )
-                    )}
-                </SelectContent>
-            </Select>
-        </div>
-    );
-}
-
-const GROUPING_ITEMS: readonly (readonly [label: string, value: PlayerGroupingMode])[] = [
-    ["A — Group by prefix", 'A'],
-    ["B — Single sorted sequence", 'B'],
-    ["C — JSON order", 'C'],
-];
-
-const TRANSITION_ITEMS: readonly (readonly [label: string, value: WelcomeTransition])[] = [
-    ["Split into quarters", WelcomeTransition.quadrants],
-    ["Sliding doors", WelcomeTransition.doors],
+const optionsTabs: { id: OptionsTabId; label: string; Panel: ComponentType; }[] = [
+    { id: 'general', label: 'General', /**/ Panel: Tab_General },
+    { id: 'preview', label: 'Preview', /**/ Panel: Tab_Preview },
 ];

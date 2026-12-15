@@ -1,0 +1,42 @@
+import { useId, type ReactNode } from "react";
+import { useSnapshot } from "valtio";
+import { appSettings } from "@/store/1-ui-settings";
+import { Switch } from "@/ui/shadcn/switch";
+import { OptionLabel } from "./8-option-label";
+
+export function Tab_Preview() {
+    return (
+        <div className="flex flex-col gap-2">
+            <SubHeader>Canvas frame</SubHeader>
+            <ShowFrameBorderSwitch />
+        </div>
+    );
+}
+
+function SubHeader({ children }: { children: ReactNode; }) {
+    return (
+        <div className="pt-2 text-muted-foreground border-b">
+            {children}
+        </div>
+    );
+}
+
+//---------------------------------------------------------------------------
+
+function ShowFrameBorderSwitch() {
+    const { showFrameBorder } = useSnapshot(appSettings);
+    const id = useId();
+
+    return (
+        <div className="flex items-center justify-between gap-4">
+            <OptionLabel
+                htmlFor={id}
+                tip="Outline the displayed frame in Preview with a dotted border that hugs the logical frame, including transparent margins. The same setting is toggled by the Frame button in the status bar."
+            >
+                Show frame border
+            </OptionLabel>
+
+            <Switch id={id} checked={showFrameBorder} onCheckedChange={(v) => { appSettings.showFrameBorder = v; }} />
+        </div>
+    );
+}
