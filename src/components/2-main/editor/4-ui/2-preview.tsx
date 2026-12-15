@@ -91,7 +91,7 @@ export function Preview() {
                     <img
                         src={doc.fallbackUrl ?? frame?.fallbackUrl ?? undefined}
                         alt={doc.title}
-                        className={classNames("max-w-full max-h-full object-contain", showFrameBorder && "outline-2 outline-primary")}
+                        className={classNames("max-w-full max-h-full object-contain", showFrameBorder && "outline-[1.5px] outline-dotted outline-primary/70")}
                     />
                 ) : frame && view ? (
                     <canvas
@@ -110,7 +110,7 @@ export function Preview() {
                         }}
                         // Outline hugs the logical frame (incl. transparent margins) at its
                         // displayed size, so per-frame size changes snap visibly frame to frame.
-                        className={classNames("max-w-full max-h-full object-contain", showFrameBorder && "outline-2 outline-primary")}
+                        className={classNames("max-w-full max-h-full object-contain", showFrameBorder && "outline-[1.5px] outline-dotted outline-primary/70")}
                     />
                 ) : (
                     <span className="text-xs text-muted-foreground">No frames</span>
