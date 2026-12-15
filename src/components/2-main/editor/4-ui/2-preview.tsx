@@ -1,5 +1,8 @@
 import { useAtomValue, useSetAtom } from "jotai";
+import { useSnapshot } from "valtio";
 import { motion } from "motion/react";
+import { classNames } from "@/utils";
+import { appSettings } from "@/store/1-ui-settings";
 import { Label } from "@/ui/shadcn/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/shadcn/select";
 import { type GroupingMode } from "../0-model/0-types";
@@ -19,6 +22,7 @@ export function Preview() {
     const composited = useAtomValue(compositedFramesAtom);
     const selectSequence = useSetAtom(selectSequenceAtom);
     const regroup = useSetAtom(regroupActiveDocumentAtom);
+    const { showFrameBorder } = useSnapshot(appSettings);
 
     if (!doc || !sequence) {
         return <div className="size-full text-xs text-muted-foreground grid place-items-center">No document</div>;
@@ -87,7 +91,7 @@ export function Preview() {
                     <img
                         src={doc.fallbackUrl ?? frame?.fallbackUrl ?? undefined}
                         alt={doc.title}
-                        className="max-w-full max-h-full object-contain"
+                        className={classNames("max-w-full max-h-full object-contain", showFrameBorder && "outline-[1.5px] outline-dotted outline-primary/70")}
                     />
                 ) : frame && view ? (
                     <canvas
@@ -104,7 +108,9 @@ export function Preview() {
                             ctx.clearRect(0, 0, node.width, node.height);
                             ctx.drawImage(source, 0, 0);
                         }}
-                        className="max-w-full max-h-full object-contain"
+                        // Outline hugs the logical frame (incl. transparent margins) at its
+                        // displayed size, so per-frame size changes snap visibly frame to frame.
+                        className={classNames("max-w-full max-h-full object-contain", showFrameBorder && "outline-[1.5px] outline-dotted outline-primary/70")}
                     />
                 ) : (
                     <span className="text-xs text-muted-foreground">No frames</span>
