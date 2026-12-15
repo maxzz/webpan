@@ -11,6 +11,19 @@ export async function imageSizeOfBlob(blob: Blob): Promise<{ w: number; h: numbe
     return size;
 }
 
+/** Wrap a raw RGBA buffer in a canvas (GIF patches and composited frames). */
+export function rgbaToCanvas(data: Uint8ClampedArray, width: number, height: number): HTMLCanvasElement {
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+        throw new Error('2d canvas context unavailable.');
+    }
+    ctx.putImageData(new ImageData(new Uint8ClampedArray(data), width, height), 0, 0);
+    return canvas;
+}
+
 export function blobToCanvas(bitmap: ImageBitmap): HTMLCanvasElement {
     const canvas = document.createElement('canvas');
     canvas.width = bitmap.width;

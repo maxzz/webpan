@@ -1,4 +1,4 @@
-// Chrome `ImageDecoder` animated GIF/WebP decoding.
+// Chrome `ImageDecoder` animated decoding (WebP/APNG; GIF uses 4-gif-decode.ts).
 // Returns null when unavailable/unsupported/failing so the caller can fall
 // back to plain <img> playback. Local structural types avoid depending on
 // TS DOM lib coverage for ImageDecoder across TS versions.

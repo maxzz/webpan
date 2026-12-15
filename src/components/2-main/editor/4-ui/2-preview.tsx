@@ -4,7 +4,8 @@ import { Label } from "@/ui/shadcn/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/shadcn/select";
 import { type GroupingMode } from "../0-model/0-types";
 import { activeDocumentAtom, activeSequenceAtom, regroupActiveDocumentAtom } from "../1-store/0-documents-atoms";
-import { activePlaybackAtom, selectSequenceAtom } from "../1-store/1-player-atoms";
+import { activePlaybackAtom, compositedFramesAtom, selectSequenceAtom } from "../1-store/1-player-atoms";
+import { frameView } from "../3-decode/2-frame-thumbs";
 
 const checkerStyle = {
     backgroundImage: 'repeating-conic-gradient(rgba(128,128,128,0.25) 0% 25%, transparent 0% 50%)',
@@ -15,6 +16,7 @@ export function Preview() {
     const doc = useAtomValue(activeDocumentAtom);
     const sequence = useAtomValue(activeSequenceAtom);
     const playback = useAtomValue(activePlaybackAtom);
+    const composited = useAtomValue(compositedFramesAtom);
     const selectSequence = useSetAtom(selectSequenceAtom);
     const regroup = useSetAtom(regroupActiveDocumentAtom);
 
@@ -24,6 +26,8 @@ export function Preview() {
 
     const frame = sequence.frames[playback?.frameIndex ?? 0] ?? sequence.frames[0];
     const showSequenceSelect = doc.sequences.length > 1;
+    const view = frame ? frameView(frame, composited) : null;
+    const showRaw = !!frame && !composited && !!frame.patchCanvas;
 
     return (
         <div className="size-full min-h-0 flex flex-col">
@@ -85,15 +89,15 @@ export function Preview() {
                         alt={doc.title}
                         className="max-w-full max-h-full object-contain"
                     />
-                ) : frame ? (
+                ) : frame && view ? (
                     <canvas
                         ref={(node) => {
                             if (!node) return;
-                            const source = frame.canvas ?? frame.bitmap;
+                            const source = view.source;
                             if (!source) return;
-                            if (node.width !== frame.width || node.height !== frame.height) {
-                                node.width = frame.width;
-                                node.height = frame.height;
+                            if (node.width !== view.width || node.height !== view.height) {
+                                node.width = view.width;
+                                node.height = view.height;
                             }
                             const ctx = node.getContext('2d');
                             if (!ctx) return;
@@ -110,7 +114,11 @@ export function Preview() {
             {frame && (
                 <div className="shrink-0 px-3 py-1.5 text-xs text-muted-foreground border-t flex items-center gap-3">
                     <span className="truncate" title={frame.name}>{frame.name}</span>
-                    <span className="shrink-0">{frame.width}×{frame.height}</span>
+                    {showRaw ? (
+                        <span className="shrink-0">{frame.patchCanvas!.width}×{frame.patchCanvas!.height} @ ({frame.patchX ?? 0}, {frame.patchY ?? 0}) raw</span>
+                    ) : (
+                        <span className="shrink-0">{frame.width}×{frame.height}</span>
+                    )}
                     <span className="shrink-0">{frame.durationMs} ms</span>
                     {doc.fallbackUrl && <span className="shrink-0 text-orange-600">img fallback — no frame access</span>}
                 </div>
