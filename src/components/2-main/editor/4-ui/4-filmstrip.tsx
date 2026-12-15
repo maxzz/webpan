@@ -51,6 +51,7 @@ export function Filmstrip() {
                             index={index}
                             composited={composited}
                             isActive={index === (playback?.frameIndex ?? 0)}
+                            isPlaying={playback?.isPlaying ?? false}
                             onSelect={() => setFrame(index)}
                         />
                     ))}
@@ -60,7 +61,7 @@ export function Filmstrip() {
     );
 }
 
-function FilmstripThumb({ frame, index, composited, isActive, onSelect }: { frame: RuntimeFrame; index: number; composited: boolean; isActive: boolean; onSelect: () => void; }) {
+function FilmstripThumb({ frame, index, composited, isActive, isPlaying, onSelect }: { frame: RuntimeFrame; index: number; composited: boolean; isActive: boolean; isPlaying: boolean; onSelect: () => void; }) {
     const rawTitle = !composited && frame.patchCanvas
         ? ` — raw patch ${frame.patchCanvas.width}x${frame.patchCanvas.height} @ (${frame.patchX ?? 0}, ${frame.patchY ?? 0})`
         : '';
@@ -71,11 +72,12 @@ function FilmstripThumb({ frame, index, composited, isActive, onSelect }: { fram
             onClick={onSelect}
             className={classNames(
                 "relative p-1 text-left transition-colors border rounded-md flex flex-col gap-0.5 cursor-pointer",
-                isActive ? "border-primary bg-primary/10" : "border-border hover:bg-muted",
+                isActive ? (isPlaying ? "border-transparent bg-primary/10" : "border-primary bg-primary/10") : "border-border hover:bg-muted",
                 frame.fallbackUrl ? "opacity-60" : "",
             )}
         >
-            {isActive && (
+            {/* Animated ring lags behind the frame during playback; show only the background then. */}
+            {isActive && !isPlaying && (
                 <motion.span
                     layoutId="filmstrip-active-ring"
                     className="absolute inset-0 ring-2 ring-primary rounded-md pointer-events-none"
