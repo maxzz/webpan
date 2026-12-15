@@ -1,15 +1,18 @@
 import { useAtomValue, useSetAtom } from "jotai";
 import { motion } from "motion/react";
+import { Checkbox } from "@/ui/shadcn/checkbox";
 import { ScrollArea } from "@/ui/shadcn/scroll-area";
 import { classNames } from "@/utils";
 import { type RuntimeFrame } from "../0-model/0-types";
 import { activeSequenceAtom } from "../1-store/0-documents-atoms";
-import { activePlaybackAtom, setFrameIndexAtom } from "../1-store/1-player-atoms";
+import { activePlaybackAtom, compositedFramesAtom, setFrameIndexAtom } from "../1-store/1-player-atoms";
 import { paintFrameThumbnail } from "../3-decode/2-frame-thumbs";
 
 export function Filmstrip() {
     const sequence = useAtomValue(activeSequenceAtom);
     const playback = useAtomValue(activePlaybackAtom);
+    const composited = useAtomValue(compositedFramesAtom);
+    const setComposited = useSetAtom(compositedFramesAtom);
     const setFrame = useSetAtom(setFrameIndexAtom);
 
     if (!sequence || sequence.frames.length === 0) {
@@ -18,11 +21,26 @@ export function Filmstrip() {
         );
     }
 
+    const hasPatches = sequence.frames.some((f) => f.patchCanvas);
+
     return (
         <div className="size-full min-h-0 flex flex-col">
-            <div className="shrink-0 px-3 py-2 border-b flex items-center justify-between">
+            <div className="shrink-0 px-3 py-2 border-b flex items-center gap-3">
                 <span className="text-xs font-semibold">Frames</span>
-                <span className="text-xs text-muted-foreground">{sequence.name} · {sequence.frames.length}</span>
+                <label
+                    className={classNames("text-xs flex items-center gap-1.5 cursor-pointer", !hasPatches && "opacity-50 pointer-events-none")}
+                    title={hasPatches
+                        ? "Composited: full frames with GIF disposal/transparency applied. Uncheck: raw stored GIF patches (sub-rects)."
+                        : "Raw patches are only available for GIF documents"}
+                >
+                    <Checkbox
+                        checked={composited}
+                        disabled={!hasPatches}
+                        onCheckedChange={(value) => setComposited(value === true)}
+                    />
+                    <span>Composited</span>
+                </label>
+                <span className="ml-auto text-xs text-muted-foreground">{sequence.name} · {sequence.frames.length}</span>
             </div>
             <ScrollArea className="min-h-0 flex-1">
                 <div className="p-2 grid grid-cols-[repeat(auto-fill,minmax(76px,1fr))] gap-1.5">
@@ -31,6 +49,7 @@ export function Filmstrip() {
                             key={frame.id}
                             frame={frame}
                             index={index}
+                            composited={composited}
                             isActive={index === (playback?.frameIndex ?? 0)}
                             onSelect={() => setFrame(index)}
                         />
@@ -41,11 +60,14 @@ export function Filmstrip() {
     );
 }
 
-function FilmstripThumb({ frame, index, isActive, onSelect }: { frame: RuntimeFrame; index: number; isActive: boolean; onSelect: () => void; }) {
+function FilmstripThumb({ frame, index, composited, isActive, onSelect }: { frame: RuntimeFrame; index: number; composited: boolean; isActive: boolean; onSelect: () => void; }) {
+    const rawTitle = !composited && frame.patchCanvas
+        ? ` — raw patch ${frame.patchCanvas.width}x${frame.patchCanvas.height} @ (${frame.patchX ?? 0}, ${frame.patchY ?? 0})`
+        : '';
     return (
         <button
             type="button"
-            title={`${frame.name} (${frame.durationMs} ms)`}
+            title={`${frame.name} (${frame.durationMs} ms)${rawTitle}`}
             onClick={onSelect}
             className={classNames(
                 "relative p-1 text-left transition-colors border rounded-md flex flex-col gap-0.5 cursor-pointer",
@@ -63,7 +85,7 @@ function FilmstripThumb({ frame, index, isActive, onSelect }: { frame: RuntimeFr
                 <span className="w-full h-14 text-[10px] text-muted-foreground grid place-items-center">img</span>
             ) : (
                 <canvas
-                    ref={(node) => { if (node) paintFrameThumbnail(node, frame); }}
+                    ref={(node) => { if (node) paintFrameThumbnail(node, frame, composited); }}
                     width={152}
                     height={96}
                     className="w-full h-14 object-contain"

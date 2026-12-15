@@ -1,7 +1,8 @@
 import { buildSequences } from "../0-model/2-grouping";
 import { type PlayerDocument, type RawFrameSpec, type RuntimeFrame, type Sequence, type StoredDocument } from "../0-model/0-types";
 import { decodeAnimatedImage } from "./0-image-decoder";
-import { blobToCanvas, loadImageBitmap, sliceFrameToCanvas } from "./1-sprite-slice";
+import { blobToCanvas, loadImageBitmap, rgbaToCanvas, sliceFrameToCanvas } from "./1-sprite-slice";
+import { decodeGifBlob, isGifRef } from "./4-gif-decode";
 
 /** Materialize a serializable StoredDocument (+ its Blobs) into a runtime PlayerDocument. */
 export async function buildRuntimeDocument(storedInput: StoredDocument, blobs: ReadonlyMap<string, Blob>): Promise<PlayerDocument> {
@@ -60,7 +61,8 @@ export async function buildRuntimeDocument(storedInput: StoredDocument, blobs: R
         return finish(sequencesFromRuntime(runtime), url);
     }
 
-    // Animated GIF/WebP via ImageDecoder when available.
+    // Animated documents: GIFs via the cross-browser gifuct-js parser
+    // (composited frames + raw patches), WebP/APNG via ImageDecoder.
     if (stored.kind === 'animated') {
         const runtime = new Map<string, RuntimeFrame>();
         const byBlob = new Map<string, RawFrameSpec[]>();
@@ -69,11 +71,38 @@ export async function buildRuntimeDocument(storedInput: StoredDocument, blobs: R
             list.push(spec);
             byBlob.set(spec.blobKey, list);
         }
+        const refByKey = new Map(stored.blobs.map((b) => [b.key, b]));
         let decodedOk = true;
         for (const [blobKey, specs] of byBlob) {
             const blob = blobs.get(blobKey);
             if (!blob) {
                 throw new Error(`Missing stored blob "${blobKey}".`);
+            }
+            const ref = refByKey.get(blobKey);
+            if (ref && isGifRef(ref.name, ref.type)) {
+                const decoded = await decodeGifBlob(blob);
+                if (!decoded || decoded.frames.length === 0) {
+                    decodedOk = false;
+                    break;
+                }
+                stored.loopCount ??= decoded.loopCount ?? 1;
+                for (const spec of specs) {
+                    const frame = decoded.frames[spec.frameIndex ?? 0];
+                    if (!frame) {
+                        decodedOk = false;
+                        break;
+                    }
+                    runtime.set(spec.id, {
+                        id: spec.id, name: spec.name, durationMs: frame.delayMs,
+                        width: decoded.width, height: decoded.height,
+                        canvas: rgbaToCanvas(frame.composited, decoded.width, decoded.height),
+                        bitmap: null, fallbackUrl: null,
+                        patchCanvas: rgbaToCanvas(frame.patch, frame.w, frame.h),
+                        patchX: frame.x, patchY: frame.y,
+                    });
+                }
+                if (!decodedOk) break;
+                continue;
             }
             const decoded = await decodeAnimatedImage(blob, specs[0]?.durationMs ?? 100);
             if (!decoded || decoded.length === 0) {

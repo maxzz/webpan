@@ -8,6 +8,7 @@ import { naturalSortNames } from "../0-model/2-grouping";
 import { parsePixiSheet } from "../0-model/1-pixi-json";
 import { detectGrid, gridRects, type GridSuggestion, type RgbaRaster } from "../0-model/3-grid-detect";
 import { probeAnimatedImage } from "../3-decode/0-image-decoder";
+import { isGifRef, probeGifBlob } from "../3-decode/4-gif-decode";
 import { blobToCanvas, imageSizeOfBlob } from "../3-decode/1-sprite-slice";
 import { buildRuntimeDocument } from "../3-decode/3-build-document";
 import { addDocumentsAtom, documentsAtom, activeDocumentIdAtom } from "./0-documents-atoms";
@@ -299,11 +300,38 @@ async function buildDocuments(pending: PendingOpen): Promise<DocDraft[]> {
         notice.warning(`JSON file(s) without a matching image were ignored: ${unmatchedJsonNames.join(', ')}`);
     }
 
-    // 2) Animated GIF/WebP documents (frame specs from an ImageDecoder probe).
+    // 2) Animated documents. GIFs are probed with the cross-browser gifuct-js
+    // parser (per-frame delays + NETSCAPE loop count + safety caps);
+    // animated WebP/APNG keep the Chrome ImageDecoder probe.
     for (const item of prep.animated) {
         const base = item.name.replace(/\.[^.]*$/, '');
         const draft = newDraft(item.name, 'animated', 'B');
         const key = registerBlob(draft, item.file);
+        if (isGifRef(item.name, item.mime)) {
+            const probe = await probeGifBlob(item.file);
+            if (probe && !probe.overCapReason && probe.frameCount > 0) {
+                draft.stored.loopCount = probe.loopCount ?? 1;
+                draft.stored.rawFrames = Array.from({ length: probe.frameCount }, (_, i) => ({
+                    id: `${draft.stored.id}-f${i}`,
+                    name: `${base}_${pad(i)}.gif`,
+                    durationMs: probe.delaysMs[i] ?? defaultDuration,
+                    width: probe.width,
+                    height: probe.height,
+                    blobKey: key,
+                    frameIndex: i,
+                }));
+            } else {
+                draft.stored.rawFrames = [{
+                    id: `${draft.stored.id}-f0`, name: item.name, durationMs: defaultDuration,
+                    width: 0, height: 0, blobKey: key, frameIndex: 0,
+                }];
+                notice.warning(probe?.overCapReason
+                    ? `Frame extraction skipped for "${item.name}": ${probe.overCapReason}. Showing <img> playback instead.`
+                    : `Could not extract frames from "${item.name}". Showing <img> playback instead.`);
+            }
+            drafts.push(draft);
+            continue;
+        }
         const probe = await probeAnimatedImage(item.file);
         if (probe) {
             draft.stored.rawFrames = Array.from({ length: probe.frameCount }, (_, i) => ({

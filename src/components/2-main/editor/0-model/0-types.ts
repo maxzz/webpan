@@ -80,6 +80,8 @@ export interface StoredDocument {
     fallback: boolean;
     gridCols?: number;
     gridRows?: number;
+    /** GIF NETSCAPE loop count: 0 = loop forever, N = N passes. Absent = 1 pass (GIF) / unset (other kinds). */
+    loopCount?: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -94,6 +96,14 @@ export interface RuntimeFrame {
     canvas: HTMLCanvasElement | OffscreenCanvas | null;
     bitmap: ImageBitmap | null;
     fallbackUrl: string | null;
+    /**
+     * Raw stored GIF patch (pre-compositing sub-rect) when available.
+     * `canvas`/`width`/`height` always describe the full composited logical
+     * frame; the patch fields drive the Frames panel's raw-patch view.
+     */
+    patchCanvas?: HTMLCanvasElement | null;
+    patchX?: number;
+    patchY?: number;
 }
 
 export interface Sequence {
@@ -120,8 +130,12 @@ export interface PlaybackState {
     loop: boolean;
     sequenceId: string;
     accMs: number;
+    /** Total passes before stopping at the last frame: 0 = infinite, N = N passes. Undefined = infinite when loop is on. */
+    loopCount?: number;
+    /** Full passes completed since last manual navigation / play restart. */
+    completedPasses?: number;
 }
 
-export function defaultPlayback(sequenceId: string): PlaybackState {
-    return { frameIndex: 0, isPlaying: false, speed: 1, loop: true, sequenceId, accMs: 0 };
+export function defaultPlayback(sequenceId: string, loopCount = 0): PlaybackState {
+    return { frameIndex: 0, isPlaying: false, speed: 1, loop: loopCount !== 1, loopCount, completedPasses: 0, sequenceId, accMs: 0 };
 }

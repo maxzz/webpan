@@ -135,4 +135,31 @@ describe('advancePlayback', () => {
         expect(stopped.isPlaying).toBe(false);
         expect(advancePlayback({ ...base, speed: 2 }, frames, 60).frameIndex).toBe(1);
     });
+
+    it('plays exactly N passes when loopCount is finite, then stops on the last frame', () => {
+        const twice = { ...base, loop: true, loopCount: 2, completedPasses: 0 };
+        const afterOne = advancePlayback(twice, frames, 400); // one full pass (100+100+200)
+        expect(afterOne.frameIndex).toBe(0);
+        expect(afterOne.isPlaying).toBe(true);
+        expect(afterOne.completedPasses).toBe(1);
+        const afterTwo = advancePlayback(afterOne, frames, 400);
+        expect(afterTwo.frameIndex).toBe(2);
+        expect(afterTwo.isPlaying).toBe(false);
+        expect(afterTwo.completedPasses).toBe(2);
+    });
+
+    it('loopCount 1 plays once even with loop on; loopCount 0 loops forever', () => {
+        const once = advancePlayback({ ...base, loop: true, loopCount: 1, completedPasses: 0 }, frames, 1000);
+        expect(once.frameIndex).toBe(2);
+        expect(once.isPlaying).toBe(false);
+
+        const forever = advancePlayback({ ...base, loop: true, loopCount: 0, completedPasses: 0 }, frames, 1000);
+        expect(forever.isPlaying).toBe(true);
+    });
+
+    it('loop off overrides a finite/infinite loopCount (single pass)', () => {
+        const stopped = advancePlayback({ ...base, loop: false, loopCount: 0, completedPasses: 0 }, frames, 1000);
+        expect(stopped.frameIndex).toBe(2);
+        expect(stopped.isPlaying).toBe(false);
+    });
 });
