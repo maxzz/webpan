@@ -2,9 +2,11 @@ import { proxy, subscribe } from 'valtio';
 import { type ThemeMode, themeApplyMode } from '../utils/theme-apply';
 import { type PanelSizes, getValidPanelSizes } from './2-panel-sizes';
 
-const STORE_KEY = "tm-template-shadcn-26";
+const STORE_KEY = "webpan";
 const STORE_VER = "v1.0";
 const STORAGE_ID = `${STORE_KEY}__${STORE_VER}`;
+// Settings saved under the template-era key are migrated to STORAGE_ID on load (see loadSettings).
+const LEGACY_STORAGE_ID = `tm-template-shadcn-26__${STORE_VER}`;
 
 /** How the Welcome page opens onto the main page and closes back over it */
 export const WelcomeTransition = {
@@ -73,7 +75,7 @@ const DEFAULT_SETTINGS: AppSettings = {
 
 function loadSettings(): AppSettings {
     try {
-        const stored = localStorage.getItem(STORAGE_ID);
+        const stored = localStorage.getItem(STORAGE_ID) ?? localStorage.getItem(LEGACY_STORAGE_ID);
         if (stored) {
             const parsed = JSON.parse(stored) as Partial<AppSettings>;
             
