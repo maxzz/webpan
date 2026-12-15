@@ -1,7 +1,7 @@
 {
-    "name": "pm-piggyback",
+    "name": "webpan",
     "version": "0.26.1",
-    "description": "React template with Shadcn UI, Jotai, and Valtio",
+    "description": "WebP animations — a frame-by-frame viewer for animated GIFs, WebP images, and Pixi sprite sheets",
     "private": true,
     "type": "module",
     "devDependencies": {

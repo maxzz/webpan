@@ -1,73 +1,20 @@
-# React + TypeScript + Vite
+# WebP animations
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A frame-by-frame viewer for animated GIFs, WebP images, and Pixi sprite sheets.
 
-Currently, two official plugins are available:
+Open files through the file dialog or by drag-and-drop, then play, pause, step, or scrub through the animation frame by frame in the preview. A filmstrip shows every frame and jumps the player to the clicked one, and frames can be exported as PNGs (current frame) or as a ZIP of all frames.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Sprite sheets are supported in two forms:
 
-## React Compiler
+- **PixiJS/TexturePacker JSON** dropped together with its image — frames are grouped by animation prefix, kept as a single natural-sorted sequence, or left in JSON order (A/B/C, configurable in Options).
+- **A bare image** (GIF, WebP, PNG, JPG, AVIF, BMP) — the grid is auto-detected and confirmed before slicing, with manual Columns × Rows as an override.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Built with React, Vite, Tailwind CSS, shadcn/ui, Jotai, Valtio, and Motion.
 
-## Expanding the ESLint configuration
+## Development
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
-
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```sh
+pnpm install
+pnpm dev      # start the dev server
+pnpm build    # type-check and build for production
 ```

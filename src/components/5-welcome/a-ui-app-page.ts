@@ -63,8 +63,8 @@ export const welcomeSplitAtom = atom(false);
 
 //---------------------------------------------------------------------------
 
-export const APP_NAME = "Template App";
+export const APP_NAME = "WebP animations";
 
-export const APP_DESCRIPTION = "A starting point for React apps: Tailwind CSS, shadcn/ui, Jotai, and Valtio. Replace this text, the name, and the logo with your own.";
+export const APP_DESCRIPTION = "A frame-by-frame viewer for animated GIFs, WebP images, and Pixi sprite sheets. Open a file, step or scrub through its frames, and export them as PNGs.";
 
 //---------------------------------------------------------------------------
