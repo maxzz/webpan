@@ -36,7 +36,7 @@ export function OpenConfirmDialog() {
                 </DialogHeader>
 
                 {pending && (
-                    <div className="px-4 py-4 max-h-[70vh] text-xs overflow-y-auto flex flex-col gap-4">
+                    <div className="px-4 py-4 min-h-48 max-h-[70vh] text-xs overflow-y-auto flex flex-col gap-4">
                         <OpenMultipleFiles />
                         <GridConfirm />
                         <GroupingChoice />
@@ -163,7 +163,7 @@ function PendingSummary() {
         return null;
     }
     return (
-        <div className="flex flex-col gap-1">
+        <div className="-mx-4 -mb-4 pt-2 pb-3 px-4 border-t bg-muted flex flex-col gap-1">
             <div className="flex flex-col gap-1">
                 Summary:
             </div>
