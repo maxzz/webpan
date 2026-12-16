@@ -6,7 +6,7 @@ import { Input } from "@/ui/shadcn/input";
 import { Label } from "@/ui/shadcn/label";
 import { RadioGroup, RadioGroupItem } from "@/ui/shadcn/radio-group";
 import { type GroupingMode } from "@/components/2-main/editor/0-model/0-types";
-import { cancelOpenAtom, confirmOpenAtom, pendingOpenAtom, updatePendingOpenAtom, type StillsInterpretation } from "./9-open-files-atoms";
+import { cancelOpenAtom, confirmOpenAtom, pendingOpenAtom, updatePendingOpenAtom, type StillsInterpretation } from "./a-open-files-atoms";
 
 /**
  * Atom-driven open confirmation: shown whenever buildPendingOpen found a
@@ -37,7 +37,7 @@ export function OpenConfirmDialog() {
 
                 {pending && (
                     <div className="px-4 py-4 max-h-[70vh] text-xs overflow-y-auto flex flex-col gap-4">
-                        <StillsChoice />
+                        <OpenMultipleFiles />
                         <GridConfirm />
                         <GroupingChoice />
                         <PendingSummary />
@@ -64,7 +64,7 @@ export function OpenConfirmDialog() {
 }
 
 /** Same-size stills interpretation. Reads/updates pendingOpenAtom directly, so the parent passes no props. */
-function StillsChoice() {
+function OpenMultipleFiles() {
     const pending = useAtomValue(pendingOpenAtom);
     const update = useSetAtom(updatePendingOpenAtom);
     if (!pending?.needsStillsChoice) {
@@ -72,13 +72,13 @@ function StillsChoice() {
     }
     return (
         <fieldset className="flex flex-col gap-2">
-            <legend className="text-xs font-semibold">Same-size images</legend>
-            <RadioGroup
-                value={pending.stillsInterpretation}
-                onValueChange={(value) => update({ stillsInterpretation: value as StillsInterpretation })}
-            >
-                <ChoiceRow id="open-stills-seq" value="sequence" title="One animation sequence" hint="Frames sorted naturally by filename, one tab." />
-                <ChoiceRow id="open-stills-tabs" value="tabs" title="Each image its own tab" hint="Every still becomes a separate document." />
+            <legend className="text-xs font-semibold">
+                Same-size images
+            </legend>
+
+            <RadioGroup value={pending.stillsInterpretation} onValueChange={(value) => update({ stillsInterpretation: value as StillsInterpretation })}>
+                <ChoiceRow title="One animation sequence" hint="Frames sorted naturally by filename, one tab." value="sequence" id="open-stills-seq" />
+                <ChoiceRow title="Each image its own tab" hint="Every still becomes a separate document." value="tabs" id="open-stills-tabs" />
             </RadioGroup>
         </fieldset>
     );
@@ -147,14 +147,14 @@ function GroupingChoice() {
     }
     return (
         <fieldset className="flex flex-col gap-2">
-            <legend className="text-xs font-semibold">Pixi frame grouping</legend>
-            <RadioGroup
-                value={pending.groupingMode}
-                onValueChange={(value) => update({ groupingMode: value as GroupingMode })}
-            >
-                <ChoiceRow id="open-group-a" value="A" title="A — Group by prefix" hint="walk_00, walk_01, run_00… become separate sequences (one prefix = one sequence)." />
-                <ChoiceRow id="open-group-b" value="B" title="B — Single sorted sequence" hint="All frames in one sequence, natural-sorted by name." />
-                <ChoiceRow id="open-group-c" value="C" title="C — JSON order" hint="Keep the exact order listed in the JSON file." />
+            <legend className="text-xs font-semibold">
+                Pixi frame grouping
+            </legend>
+
+            <RadioGroup value={pending.groupingMode} onValueChange={(value) => update({ groupingMode: value as GroupingMode })}>
+                <ChoiceRow title="A — Group by prefix"        /**/ hint="walk_00, walk_01, run_00… become separate sequences (one prefix = one sequence)." value="A" id="open-group-a" />
+                <ChoiceRow title="B — Single sorted sequence" /**/ hint="All frames in one sequence, natural-sorted by name." value="B" id="open-group-b" />
+                <ChoiceRow title="C — JSON order"             /**/ hint="Keep the exact order listed in the JSON file." value="C" id="open-group-c" />
             </RadioGroup>
         </fieldset>
     );

@@ -5,7 +5,7 @@ import { Button } from "@/ui/shadcn/button";
 import { classNames } from "@/utils";
 import { activeDocumentIdAtom, closeDocumentAtom, documentsAtom, setActiveDocumentAtom } from "../1-store/0-documents-atoms";
 import { discardPlayback } from "../1-store/1-player-atoms";
-import { doSetFilesFromPickerAtom } from "@/components/4-dialogs/2-dialog-open/9-open-files-atoms";
+import { doSetFilesFromPickerAtom } from "@/components/4-dialogs/2-dialog-open/a-open-files-atoms";
 
 /** Hidden file input + button that feeds the shared open pipeline. */
 export function OpenFileButton({ label = "Open", size = "sm", variant = "outline" }: { label?: string; size?: "sm" | "default" | "lg"; variant?: "outline" | "default" | "secondary" | "ghost"; }) {
