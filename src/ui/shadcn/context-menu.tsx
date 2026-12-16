@@ -1,4 +1,4 @@
-import { type ComponentProps } from "react"; // 05.09.26
+import { type ComponentProps } from "react"; // 05.09.26, 11.29.26, 26.11.29
 import { cn } from "@/utils/classnames";
 import { ChevronRightIcon, CheckIcon } from "lucide-react";
 import { ContextMenu as ContextMenuPrimitive } from "radix-ui";
@@ -61,7 +61,7 @@ data-closed:zoom-out-95 \
 \
 ring-1 \
 ring-foreground/10 \
-rounded-lg \
+rounded \
 shadow-md \
 overflow-x-hidden \
 overflow-y-auto \
@@ -80,7 +80,7 @@ export function ContextMenuItem({ className, inset, variant = "default", ...rest
 }
 
 const itemClasses = "\
-group/context-menu-item relative px-1.5 py-1 text-sm \
+group/context-menu-item relative px-1.5 py-1 text-xs \
 \
 focus:text-accent-foreground \
 focus:bg-accent \
@@ -101,7 +101,7 @@ focus:*:[svg]:text-accent-foreground \
 \
 data-[variant=destructive]:*:[svg]:text-destructive \
 \
-rounded-md \
+rounded-sm \
 outline-hidden \
 cursor-default \
 select-none \
@@ -122,7 +122,7 @@ export function ContextMenuSubTrigger({ className, inset, children, ...rest }: C
 }
 
 const subTriggerClasses = "\
-px-1.5 py-1 text-sm \
+px-1.5 py-1 text-xs \
 \
 focus:text-accent-foreground \
 focus:bg-accent \
@@ -135,7 +135,7 @@ data-open:text-accent-foreground \
 [&_svg]:shrink-0 \
 [&_svg:not([class*='size-'])]:size-4 \
 \
-rounded-md \
+rounded-sm \
 outline-hidden \
 select-none \
 cursor-default \
@@ -172,7 +172,7 @@ data-closed:fade-out-0 \
 data-closed:zoom-out-95 \
 \
 border \
-rounded-lg \
+rounded \
 shadow-lg \
 overflow-hidden \
 z-50";
@@ -197,7 +197,7 @@ export function ContextMenuCheckboxItem({ className, children, checked, inset, .
 }
 
 const checkboxItemClasses = "\
-relative pr-8 pl-1.5 py-1 text-sm \
+relative pr-8 pl-1.5 py-1 text-xs \
 \
 focus:bg-accent \
 focus:text-accent-foreground \
@@ -211,7 +211,7 @@ data-disabled:opacity-50 \
 [&_svg:not([class*='size-'])]:size-4 \
 \
 outline-hidden \
-rounded-md \
+rounded-sm \
 cursor-default \
 select-none \
 flex items-center gap-1.5";
@@ -237,7 +237,7 @@ export function ContextMenuRadioItem({ className, children, inset, ...rest }: Co
 const radioItemClasses = "\
 relative pr-8 pl-1.5 py-1 \
 \
-text-sm \
+text-xs \
 \
 focus:bg-accent \
 focus:text-accent-foreground \
@@ -251,7 +251,7 @@ data-disabled:opacity-50 \
 [&_svg:not([class*='size-'])]:size-4 \
 \
 outline-hidden \
-rounded-md \
+rounded-sm \
 select-none \
 cursor-default \
 flex items-center gap-1.5";
@@ -271,7 +271,7 @@ export function ContextMenuSeparator({ className, ...rest }: ComponentProps<type
     return (
         <ContextMenuPrimitive.Separator
             data-slot="context-menu-separator"
-            className={cn("-mx-1 my-1 h-px bg-border", className)}
+            className={cn("-mx-1 my-1 h-0 border-t border-border", className)}
             {...rest}
         />
     );

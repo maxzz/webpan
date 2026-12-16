@@ -1,5 +1,5 @@
 "use client";
-import { type ComponentProps } from "react"; // 05.08.26, 04.06.26
+import { type ComponentProps } from "react"; // 05.08.26, 04.06.26, 26.11.29
 import { cn } from "@/utils/classnames";
 import { XIcon } from "lucide-react";
 import { Button } from "@/ui/shadcn/button";
@@ -104,7 +104,7 @@ grid gap-4";
 // "
 
 const closeButtonClasses = "relative! right-0! top-0! p-2 hover:text-white hover:bg-red-500 hover:opacity-100 focus:ring-0 active:scale-[.97]";
-const closeButton2Classes = "absolute right-2 top-2";
+const closeButton2Classes = "absolute right-2 top-2 p-2 hover:text-white hover:bg-red-500 hover:opacity-100 focus:ring-0 active:scale-[.97]";
 
 type DialogContentProps = ComponentProps<typeof DialogPrimitive.Content> & {
     modal?: boolean;
@@ -154,7 +154,7 @@ export function DialogHeader({ className, ...rest }: ComponentProps<"div">) {
 
 export function DialogFooter({ className, showCloseButton = false, children, ...rest }: ComponentProps<"div"> & { showCloseButton?: boolean; }) {
     return (
-        <div data-slot="dialog-footer" className={cn("p-4 bg-muted/50 sm:flex-row sm:justify-end border-t rounded-b-xl flex flex-col-reverse gap-2 -mx-4 -mb-4", className)} {...rest}>
+        <div data-slot="dialog-footer" className={cn("p-4 bg-muted/50 sm:flex-row sm:justify-end border-t rounded-b-xl flex flex-col-reverse gap-2", className)} {...rest}>
             {children}
 
             {showCloseButton && (

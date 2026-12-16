@@ -1,4 +1,4 @@
-import { type ComponentProps } from "react"; // 05.09.26
+import { type ComponentProps } from "react"; // 05.09.26, 11.29.26
 import { cn } from "@/utils/classnames";
 import { CheckIcon, ChevronRightIcon } from "lucide-react";
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
@@ -51,7 +51,7 @@ data-closed:animate-out \
 data-closed:fade-out-0 \
 data-closed:zoom-out-95 \
 \
-rounded-lg \
+rounded \
 shadow-md \
 ring-1 \
 ring-foreground/10 \
@@ -90,7 +90,7 @@ data-disabled:opacity-50 \
 [&_svg]:shrink-0 \
 [&_svg:not([class*='size-'])]:size-4 \
 \
-rounded-md \
+rounded-sm \
 outline-hidden \
 select-none \
 cursor-default \
@@ -127,7 +127,7 @@ data-disabled:opacity-50 \
 [&_svg:not([class*='size-'])]:size-4 \
 \
 cursor-default \
-rounded-md \
+rounded-sm \
 outline-hidden \
 select-none \
 flex items-center gap-1.5";
@@ -167,7 +167,7 @@ data-disabled:opacity-50 \
 [&_svg:not([class*='size-'])]:size-4 \
 \
 cursor-default \
-rounded-md \
+rounded-sm \
 outline-hidden \
 select-none \
 flex items-center gap-1.5";
@@ -214,7 +214,7 @@ data-open:bg-accent \
 [&_svg]:shrink-0 \
 [&_svg:not([class*='size-'])]:size-4 \
 \
-rounded-md \
+rounded-sm \
 outline-hidden \
 cursor-default \
 select-none \
@@ -246,7 +246,7 @@ data-closed:zoom-out-95 \
 \
 shadow-lg \
 overflow-hidden \
-rounded-lg \
+rounded \
 ring-1 \
 ring-foreground/10 \
 z-50";
