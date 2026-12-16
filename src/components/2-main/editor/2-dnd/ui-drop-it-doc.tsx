@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { type PrimitiveAtom, useAtomValue, useSetAtom, atom } from "jotai";
-import { type DoSetFilesFrom_Dnd_Atom } from "../1-store/2-open-files-atoms";
+import { type DoSetFilesFrom_Dnd_Atom } from "@/components/4-dialogs/2-dialog-open/a-open-files-atoms";
 
 export function DropItDoc({ doSetFilesFromDropAtom }: { doSetFilesFromDropAtom: DoSetFilesFrom_Dnd_Atom; }) {
     const [activeAtom] = useState(() => atom(false));

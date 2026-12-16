@@ -32,7 +32,7 @@ dark:aria-invalid:ring-destructive/40 \
 [&_svg]:shrink-0 \
 [&_svg:not([class*='size-'])]:size-4 \
 \
-rounded-sm \
+rounded \
 border border-transparent \
 bg-clip-padding \
 inline-flex items-center justify-center";

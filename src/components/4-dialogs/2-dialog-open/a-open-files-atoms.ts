@@ -1,20 +1,22 @@
 import { atom, type Getter, type Setter } from "jotai";
-import { appSettings } from "@/store/1-ui-settings";
-import { MainPage, navigateToPageAtom } from "@/components/5-welcome/a-ui-app-page";
 import { notice } from "@/ui/local-ui/7-toaster";
-import { type DocumentKind, type GroupingMode, type PixiSheet, type RawFrameSpec, type StoredDocument } from "../0-model/0-types";
-import { classifyFiles, isAnimatedWebp, matchAtlasImage, matchSeparateFrames, type FileItem } from "../0-model/4-classify";
-import { naturalSortNames } from "../0-model/2-grouping";
-import { parsePixiSheet } from "../0-model/1-pixi-json";
-import { detectGrid, gridRects, type GridSuggestion, type RgbaRaster } from "../0-model/3-grid-detect";
-import { probeAnimatedImage } from "../3-decode/0-image-decoder";
-import { isGifRef, probeGifBlob } from "../3-decode/4-gif-decode";
-import { blobToCanvas, imageSizeOfBlob } from "../3-decode/1-sprite-slice";
-import { buildRuntimeDocument } from "../3-decode/3-build-document";
-import { addDocumentsAtom, documentsAtom, activeDocumentIdAtom } from "./0-documents-atoms";
-import { ensurePlaybackForDocument } from "./1-player-atoms";
-import { idbSaveDocument } from "./4-idb";
-import { type AddDocumentsDestination } from "./0-documents-atoms";
+
+import { appSettings } from "@/store/1-ui-settings";
+
+import { MainPage, navigateToPageAtom } from "@/components/5-welcome/a-ui-app-page";
+import { type DocumentKind, type GroupingMode, type PixiSheet, type RawFrameSpec, type StoredDocument } from "@/components/2-main/editor/0-model/0-types";
+import { classifyFiles, isAnimatedWebp, matchAtlasImage, matchSeparateFrames, type FileItem } from "@/components/2-main/editor/0-model/4-classify";
+import { naturalSortNames } from "@/components/2-main/editor/0-model/2-grouping";
+import { parsePixiSheet } from "@/components/2-main/editor/0-model/1-pixi-json";
+import { detectGrid, gridRects, type GridSuggestion, type RgbaRaster } from "@/components/2-main/editor/0-model/3-grid-detect";
+import { probeAnimatedImage } from "@/components/2-main/editor/3-decode/0-image-decoder";
+import { isGifRef, probeGifBlob } from "@/components/2-main/editor/3-decode/4-gif-decode";
+import { blobToCanvas, imageSizeOfBlob } from "@/components/2-main/editor/3-decode/1-sprite-slice";
+import { buildRuntimeDocument } from "@/components/2-main/editor/3-decode/3-build-document";
+import { addDocumentsAtom, documentsAtom, activeDocumentIdAtom } from "@/components/2-main/editor/1-store/0-documents-atoms";
+import { ensurePlaybackForDocument } from "@/components/2-main/editor/1-store/1-player-atoms";
+import { idbSaveDocument } from "@/components/2-main/editor/1-store/4-idb";
+import { type AddDocumentsDestination } from "@/components/2-main/editor/1-store/0-documents-atoms";
 
 // ---------------------------------------------------------------------------
 // Open pipeline: files -> classify/pair -> (pendingOpen dialog) -> documents.
@@ -34,9 +36,11 @@ export interface PreparedOpen {
     parsedJsons: ParsedJson[];
     invalidJsonNames: string[];
     others: FileItem[];
-    sizes: Map<File, { w: number; h: number }>;
+    sizes: Map<File, { w: number; h: number; }>;
     sameSizeGroup: FileItem[];
 }
+
+//---------------------------------------------------------------------------
 
 export interface PendingOpen {
     files: File[];
@@ -64,16 +68,14 @@ export const updatePendingOpenAtom = atom(null, (get, set, patch: Partial<Pendin
     }
 });
 
+//---------------------------------------------------------------------------
+
 export const cancelOpenAtom = atom(null, (_get, set) => {
     set(pendingOpenAtom, null);
 });
 
 function newId(): string {
     return typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `doc-${Date.now()}-${Math.random()}`;
-}
-
-function pad(index: number): string {
-    return String(index).padStart(4, '0');
 }
 
 async function rasterOf(file: File): Promise<RgbaRaster | null> {
@@ -113,7 +115,7 @@ async function prepareOpen(files: readonly File[]): Promise<PreparedOpen> {
         }
     }
 
-    const sizes = new Map<File, { w: number; h: number }>();
+    const sizes = new Map<File, { w: number; h: number; }>();
     await Promise.all(stills.map(async (item) => {
         try {
             sizes.set(item.file, await imageSizeOfBlob(item.file));
@@ -149,8 +151,7 @@ export async function buildPendingOpen(files: readonly File[], hasOpenDocs: bool
     const prep = await prepareOpen(files);
     const defaults = appSettings.playerDefaults;
 
-    const jsonConsumesStills = prep.parsedJsons.some(({ sheet }) =>
-        matchAtlasImage(sheet, prep.stills) !== null || matchSeparateFrames(sheet, prep.stills) !== null);
+    const jsonConsumesStills = prep.parsedJsons.some(({ sheet }) => matchAtlasImage(sheet, prep.stills) !== null || matchSeparateFrames(sheet, prep.stills) !== null);
     const needsStillsChoice = prep.sameSizeGroup.length >= 2 && !jsonConsumesStills;
     const needsGrouping = prep.parsedJsons.length > 0;
     const needsGridConfirm = prep.stills.length === 1 && prep.animated.length === 0 && prep.parsedJsons.length === 0 && prep.sameSizeGroup.length === 0;
@@ -164,7 +165,10 @@ export async function buildPendingOpen(files: readonly File[], hasOpenDocs: bool
     }
 
     const summary: string[] = [];
-    if (prep.animated.length > 0) summary.push(`${prep.animated.length} animated file(s): ${prep.animated.map((f) => f.name).join(', ')}`);
+    if (prep.animated.length > 0) {
+        summary.push(`${prep.animated.length} animated file(s): ${prep.animated.map((f) => f.name).join(', ')}`);
+    }
+
     for (const { item, sheet } of prep.parsedJsons) {
         const atlas = matchAtlasImage(sheet, prep.stills);
         const separate = atlas ? null : matchSeparateFrames(sheet, prep.stills);
@@ -174,20 +178,29 @@ export async function buildPendingOpen(files: readonly File[], hasOpenDocs: bool
                 ? `Pixi JSON "${item.name}" describes ${sheet.frames.length} separate image file(s)`
                 : `Pixi JSON "${item.name}" (${sheet.frames.length} frames, unpaired)`);
     }
+
     if (needsStillsChoice) {
         const size = prep.sizes.get(prep.sameSizeGroup[0]!.file);
         summary.push(`${prep.sameSizeGroup.length} same-size image(s)${size ? ` (${size.w}×${size.h})` : ''} detected`);
     }
+
     if (needsGridConfirm) {
         summary.push(gridSuggestion
             ? `Single image — auto-detected grid ${gridSuggestion.cols}×${gridSuggestion.rows}`
             : 'Single image — no grid auto-detected');
     }
+
     if (prep.stills.length > (needsStillsChoice ? prep.sameSizeGroup.length : 0) && !needsGridConfirm && !jsonConsumesStills) {
         summary.push(`${prep.stills.length} still image(s)`);
     }
-    if (prep.others.length > 0) summary.push(`Unsupported (ignored): ${prep.others.map((f) => f.name).join(', ')}`);
-    if (prep.invalidJsonNames.length > 0) summary.push(`Invalid JSON (ignored): ${prep.invalidJsonNames.join(', ')}`);
+
+    if (prep.others.length > 0) {
+        summary.push(`Unsupported (ignored): ${prep.others.map((f) => f.name).join(', ')}`);
+    }
+
+    if (prep.invalidJsonNames.length > 0) {
+        summary.push(`Invalid JSON (ignored): ${prep.invalidJsonNames.join(', ')}`);
+    }
 
     return {
         files: [...files],
@@ -291,7 +304,9 @@ async function buildDocuments(pending: PendingOpen): Promise<DocDraft[]> {
                 } satisfies RawFrameSpec;
             });
             drafts.push(draft);
-            for (const still of separate) removeStill(still);
+            for (const still of separate) {
+                removeStill(still);
+            }
             continue;
         }
         unmatchedJsonNames.push(item.name);
@@ -307,6 +322,7 @@ async function buildDocuments(pending: PendingOpen): Promise<DocDraft[]> {
         const base = item.name.replace(/\.[^.]*$/, '');
         const draft = newDraft(item.name, 'animated', 'B');
         const key = registerBlob(draft, item.file);
+
         if (isGifRef(item.name, item.mime)) {
             const probe = await probeGifBlob(item.file);
             if (probe && !probe.overCapReason && probe.frameCount > 0) {
@@ -332,6 +348,7 @@ async function buildDocuments(pending: PendingOpen): Promise<DocDraft[]> {
             drafts.push(draft);
             continue;
         }
+
         const probe = await probeAnimatedImage(item.file);
         if (probe) {
             draft.stored.rawFrames = Array.from({ length: probe.frameCount }, (_, i) => ({
@@ -415,6 +432,44 @@ async function buildDocuments(pending: PendingOpen): Promise<DocDraft[]> {
     return drafts;
 }
 
+function pad(index: number): string {
+    return String(index).padStart(4, '0');
+}
+
+//---------------------------------------------------------------------------
+
+export const confirmOpenAtom = atom(null, async (get, set, destination?: OpenDestination) => {
+    const pending = get(pendingOpenAtom);
+    if (!pending) {
+        return;
+    }
+    try {
+        await executeOpen(get, set, destination ? { ...pending, destination } : pending);
+        set(pendingOpenAtom, null);
+    } catch (e) {
+        notice.error(`Failed to open file(s): ${e instanceof Error ? e.message : String(e)}`);
+    }
+});
+
+/** Core open entry point shared by drag-and-drop and the file picker. */
+export const doSetFilesFromOpenAtom = atom(null, async (get, set, files: readonly File[]) => {
+    try {
+        const pending = await buildPendingOpen(files, get(documentsAtom).length > 0);
+        if (!pending) {
+            return;
+        }
+        if (pendingNeedsDialog(pending)) {
+            set(pendingOpenAtom, pending);
+        } else {
+            await executeOpen(get, set, pending);
+        }
+    } catch (e) {
+        notice.error(`Failed to open file(s): ${e instanceof Error ? e.message : String(e)}`);
+    }
+});
+
+//---------------------------------------------------------------------------
+
 async function executeOpen(get: Getter, set: Setter, pending: PendingOpen): Promise<void> {
     const drafts = await buildDocuments(pending);
     if (drafts.length === 0) {
@@ -448,58 +503,38 @@ async function executeOpen(get: Getter, set: Setter, pending: PendingOpen): Prom
     }
 }
 
-export const confirmOpenAtom = atom(null, async (get, set) => {
-    const pending = get(pendingOpenAtom);
-    if (!pending) {
-        return;
-    }
-    try {
-        await executeOpen(get, set, pending);
-        set(pendingOpenAtom, null);
-    } catch (e) {
-        notice.error(`Failed to open file(s): ${e instanceof Error ? e.message : String(e)}`);
-    }
-});
+//---------------------------------------------------------------------------
 
-/** Core open entry point shared by drag-and-drop and the file picker. */
-export const doSetFilesFromOpenAtom = atom(null, async (get, set, files: readonly File[]) => {
-    try {
-        const pending = await buildPendingOpen(files, get(documentsAtom).length > 0);
-        if (!pending) {
-            return;
-        }
-        if (pendingNeedsDialog(pending)) {
-            set(pendingOpenAtom, pending);
-        } else {
-            await executeOpen(get, set, pending);
-        }
-    } catch (e) {
-        notice.error(`Failed to open file(s): ${e instanceof Error ? e.message : String(e)}`);
+export const doSetFilesFromPickerAtom = atom(
+    null,
+    async (_get, set, files: readonly File[]) => {
+        await set(doSetFilesFromOpenAtom, files);
     }
-});
-
-export const doSetFilesFromPickerAtom = atom(null, async (_get, set, files: readonly File[]) => {
-    await set(doSetFilesFromOpenAtom, files);
-});
+);
 
 // Used by DropItDoc only (see 2-dnd/ui-drop-it-doc.tsx). getAsFile() must run
 // synchronously during the drop event, so files are collected before any await.
-export const doSetFilesFrom_Dnd_Atom = atom(null, async (_get, set, dataTransfer: DataTransfer) => {
-    const files: File[] = [];
-    if (dataTransfer.items) {
-        for (let i = 0; i < dataTransfer.items.length; i++) {
-            const item = dataTransfer.items[i]!;
-            if (item.kind === 'file') {
-                const file = item.getAsFile();
-                if (file) {
-                    files.push(file);
+export const doSetFilesFrom_Dnd_Atom = atom(
+    null,
+    async (_get, set, dataTransfer: DataTransfer) => {
+        const files: File[] = [];
+        if (dataTransfer.items) {
+            for (let i = 0; i < dataTransfer.items.length; i++) {
+                const item = dataTransfer.items[i]!;
+                if (item.kind === 'file') {
+                    const file = item.getAsFile();
+                    if (file) {
+                        files.push(file);
+                    }
                 }
             }
+        } else if (dataTransfer.files) {
+            files.push(...Array.from(dataTransfer.files));
         }
-    } else if (dataTransfer.files) {
-        files.push(...Array.from(dataTransfer.files));
+        await set(doSetFilesFromOpenAtom, files);
     }
-    await set(doSetFilesFromOpenAtom, files);
-});
+);
 
 export type DoSetFilesFrom_Dnd_Atom = typeof doSetFilesFrom_Dnd_Atom;
+
+//---------------------------------------------------------------------------
