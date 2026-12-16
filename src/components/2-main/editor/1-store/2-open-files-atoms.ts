@@ -448,13 +448,13 @@ async function executeOpen(get: Getter, set: Setter, pending: PendingOpen): Prom
     }
 }
 
-export const confirmOpenAtom = atom(null, async (get, set) => {
+export const confirmOpenAtom = atom(null, async (get, set, destination?: OpenDestination) => {
     const pending = get(pendingOpenAtom);
     if (!pending) {
         return;
     }
     try {
-        await executeOpen(get, set, pending);
+        await executeOpen(get, set, destination ? { ...pending, destination } : pending);
         set(pendingOpenAtom, null);
     } catch (e) {
         notice.error(`Failed to open file(s): ${e instanceof Error ? e.message : String(e)}`);

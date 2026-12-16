@@ -6,12 +6,15 @@ import { Input } from "@/ui/shadcn/input";
 import { Label } from "@/ui/shadcn/label";
 import { RadioGroup, RadioGroupItem } from "@/ui/shadcn/radio-group";
 import { type GroupingMode } from "../0-model/0-types";
-import { cancelOpenAtom, confirmOpenAtom, pendingOpenAtom, updatePendingOpenAtom, type OpenDestination, type StillsInterpretation } from "../1-store/2-open-files-atoms";
+import { cancelOpenAtom, confirmOpenAtom, pendingOpenAtom, updatePendingOpenAtom, type StillsInterpretation } from "../1-store/2-open-files-atoms";
 
 /**
  * Atom-driven open confirmation: shown whenever buildPendingOpen found a
- * decision to make (new tab vs replace, sequence vs tabs, sprite-grid
- * confirmation, Pixi grouping). All choices live in pendingOpenAtom.
+ * decision to make (sequence vs tabs, sprite-grid confirmation, Pixi
+ * grouping). New-tab vs replace is not a field here — it is chosen by the
+ * footer buttons ("Open" replaces, "Open in a new tab" adds tabs), the
+ * latter only shown when a document is already open. All other choices
+ * live in pendingOpenAtom.
  */
 export function OpenConfirmDialog() {
     const pending = useAtomValue(pendingOpenAtom);
@@ -40,16 +43,9 @@ export function OpenConfirmDialog() {
                         </ul>
 
                         {pending.needsDestination && (
-                            <fieldset className="flex flex-col gap-2">
-                                <legend className="text-xs font-semibold">A document is already open</legend>
-                                <RadioGroup
-                                    value={pending.destination}
-                                    onValueChange={(value) => update({ destination: value as OpenDestination })}
-                                >
-                                    <ChoiceRow id="open-dest-newtab" value="newTab" title="Open in new tab(s)" hint="Keep the current document and add tab(s)." />
-                                    <ChoiceRow id="open-dest-replace" value="replace" title="Replace current document" hint="Close the active tab and open here instead." />
-                                </RadioGroup>
-                            </fieldset>
+                            <p className="text-xs text-muted-foreground">
+                                A document is already open — “Open” will replace the current document, or use “Open in a new tab” to keep it.
+                            </p>
                         )}
 
                         {pending.needsStillsChoice && (
@@ -124,7 +120,10 @@ export function OpenConfirmDialog() {
 
                 <DialogFooter className="px-4 py-3 border-t flex-row justify-end gap-2">
                     <Button variant="outline" size="sm" onClick={() => cancel()}>Cancel</Button>
-                    <Button size="sm" onClick={() => confirm()}>Open</Button>
+                    {pending?.needsDestination && (
+                        <Button variant="outline" size="sm" title="Keep the current document and add tab(s)." onClick={() => confirm("newTab")}>Open in a new tab</Button>
+                    )}
+                    <Button size="sm" title={pending?.needsDestination ? "Close the active tab and open here instead." : undefined} onClick={() => confirm(pending?.needsDestination ? "replace" : undefined)}>Open</Button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>
