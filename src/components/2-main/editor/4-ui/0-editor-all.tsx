@@ -3,7 +3,7 @@ import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/ui/shadc
 import { hasDocumentsAtom } from "../1-store/0-documents-atoms";
 import { playerTickerAtom } from "../1-store/1-player-atoms";
 import { restoreDocumentsAtom } from "../1-store/5-restore";
-import { OpenConfirmDialog } from "../5-dialogs/2-dialog-open/0-open-confirm-dialog";
+import { OpenConfirmDialog } from "@/components/4-dialogs/2-dialog-open/0-open-confirm-dialog";
 import { TabsBar } from "./1-tabs-bar";
 import { Preview } from "./2-preview";
 import { Transport } from "./3-transport";

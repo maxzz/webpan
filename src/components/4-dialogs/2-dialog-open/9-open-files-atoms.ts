@@ -3,19 +3,19 @@ import { notice } from "@/ui/local-ui/7-toaster";
 
 import { appSettings } from "@/store/1-ui-settings";
 import { MainPage, navigateToPageAtom } from "@/components/5-welcome/a-ui-app-page";
-import { type DocumentKind, type GroupingMode, type PixiSheet, type RawFrameSpec, type StoredDocument } from "../../0-model/0-types";
-import { classifyFiles, isAnimatedWebp, matchAtlasImage, matchSeparateFrames, type FileItem } from "../../0-model/4-classify";
-import { naturalSortNames } from "../../0-model/2-grouping";
-import { parsePixiSheet } from "../../0-model/1-pixi-json";
-import { detectGrid, gridRects, type GridSuggestion, type RgbaRaster } from "../../0-model/3-grid-detect";
-import { probeAnimatedImage } from "../../3-decode/0-image-decoder";
-import { isGifRef, probeGifBlob } from "../../3-decode/4-gif-decode";
-import { blobToCanvas, imageSizeOfBlob } from "../../3-decode/1-sprite-slice";
-import { buildRuntimeDocument } from "../../3-decode/3-build-document";
-import { addDocumentsAtom, documentsAtom, activeDocumentIdAtom } from "../../1-store/0-documents-atoms";
-import { ensurePlaybackForDocument } from "../../1-store/1-player-atoms";
-import { idbSaveDocument } from "../../1-store/4-idb";
-import { type AddDocumentsDestination } from "../../1-store/0-documents-atoms";
+import { type DocumentKind, type GroupingMode, type PixiSheet, type RawFrameSpec, type StoredDocument } from "@/components/2-main/editor/0-model/0-types";
+import { classifyFiles, isAnimatedWebp, matchAtlasImage, matchSeparateFrames, type FileItem } from "@/components/2-main/editor/0-model/4-classify";
+import { naturalSortNames } from "@/components/2-main/editor/0-model/2-grouping";
+import { parsePixiSheet } from "@/components/2-main/editor/0-model/1-pixi-json";
+import { detectGrid, gridRects, type GridSuggestion, type RgbaRaster } from "@/components/2-main/editor/0-model/3-grid-detect";
+import { probeAnimatedImage } from "@/components/2-main/editor/3-decode/0-image-decoder";
+import { isGifRef, probeGifBlob } from "@/components/2-main/editor/3-decode/4-gif-decode";
+import { blobToCanvas, imageSizeOfBlob } from "@/components/2-main/editor/3-decode/1-sprite-slice";
+import { buildRuntimeDocument } from "@/components/2-main/editor/3-decode/3-build-document";
+import { addDocumentsAtom, documentsAtom, activeDocumentIdAtom } from "@/components/2-main/editor/1-store/0-documents-atoms";
+import { ensurePlaybackForDocument } from "@/components/2-main/editor/1-store/1-player-atoms";
+import { idbSaveDocument } from "@/components/2-main/editor/1-store/4-idb";
+import { type AddDocumentsDestination } from "@/components/2-main/editor/1-store/0-documents-atoms";
 
 // ---------------------------------------------------------------------------
 // Open pipeline: files -> classify/pair -> (pendingOpen dialog) -> documents.

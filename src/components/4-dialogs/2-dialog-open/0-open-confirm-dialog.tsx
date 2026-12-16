@@ -5,7 +5,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/ui/shadcn/input";
 import { Label } from "@/ui/shadcn/label";
 import { RadioGroup, RadioGroupItem } from "@/ui/shadcn/radio-group";
-import { type GroupingMode } from "../../0-model/0-types";
+import { type GroupingMode } from "@/components/2-main/editor/0-model/0-types";
 import { cancelOpenAtom, confirmOpenAtom, pendingOpenAtom, updatePendingOpenAtom, type StillsInterpretation } from "./9-open-files-atoms";
 
 /**
