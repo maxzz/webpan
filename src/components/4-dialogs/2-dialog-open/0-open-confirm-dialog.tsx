@@ -92,48 +92,44 @@ function GridConfirm() {
         return null;
     }
     return (
-        <fieldset className="flex flex-col gap-2">
-            <legend className="text-xs font-semibold">
-                Sprite sheet grid
-            </legend>
+        <fieldset className="flex items-center gap-x-6">
+            <Label className="h-7 flex items-center gap-1.5 cursor-pointer">
+                <Checkbox checked={pending.useGrid} onCheckedChange={(checked) => update({ useGrid: checked === true })}/>
+                Open as grid
+            </Label>
 
-            <label className="text-xs flex items-center gap-2 cursor-pointer" htmlFor="open-use-grid">
-                <Checkbox
-                    id="open-use-grid"
-                    checked={pending.useGrid}
-                    onCheckedChange={(checked) => update({ useGrid: checked === true })}
-                />
-                Slice this image into a uniform grid
-            </label>
+            {pending.useGrid && (
+            <div className="flex items-center gap-2">
+                <Label className="font-normal gap-1.5">
+                    Cols
+                    <Input
+                        className="h-7 w-12"
+                        type="number"
+                        min={1}
+                        disabled={!pending.useGrid}
+                        value={pending.gridCols}
+                        onChange={(e) => update({ gridCols: Number(e.target.value) })}
+                    />
+                </Label>
+                <Label className="font-normal gap-1.5">
+                    Rows
+                    <Input
+                        className="h-7 w-12"
+                        type="number"
+                        min={1}
+                        disabled={!pending.useGrid}
+                        value={pending.gridRows}
+                        onChange={(e) => update({ gridRows: Number(e.target.value) })}
+                    />
+                </Label>
+            </div>
+            )}
 
-            {pending.gridSuggestion && (
+            {/* {pending.gridSuggestion && (
                 <p className="text-xs text-muted-foreground">
                     Auto-detected {pending.gridSuggestion.cols}×{pending.gridRows} grid — adjust if needed.
                 </p>
-            )}
-
-            <div className="flex items-center gap-2">
-                <Label className="text-xs" htmlFor="open-grid-cols">Columns</Label>
-                <Input
-                    id="open-grid-cols"
-                    type="number"
-                    min={1}
-                    className="w-20"
-                    disabled={!pending.useGrid}
-                    value={pending.gridCols}
-                    onChange={(e) => update({ gridCols: Number(e.target.value) })}
-                />
-                <Label className="text-xs" htmlFor="open-grid-rows">Rows</Label>
-                <Input
-                    id="open-grid-rows"
-                    type="number"
-                    min={1}
-                    className="w-20"
-                    disabled={!pending.useGrid}
-                    value={pending.gridRows}
-                    onChange={(e) => update({ gridRows: Number(e.target.value) })}
-                />
-            </div>
+            )} */}
         </fieldset>
     );
 }
