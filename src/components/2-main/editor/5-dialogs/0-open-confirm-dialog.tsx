@@ -36,11 +36,7 @@ export function OpenConfirmDialog() {
 
                 {pending && (
                     <div className="px-4 py-4 max-h-[70vh] overflow-y-auto flex flex-col gap-4">
-                        <ul className="pl-4 text-xs text-muted-foreground flex flex-col gap-1 list-disc">
-                            {pending.summary.map((line, i) => (
-                                <li key={i}>{line}</li>
-                            ))}
-                        </ul>
+                        <PendingSummary />
 
                         {pending.needsDestination && (
                             <p className="text-xs text-muted-foreground">
@@ -118,15 +114,30 @@ export function OpenConfirmDialog() {
                     </div>
                 )}
 
-                <DialogFooter className="px-4 py-3 border-t flex-row justify-end gap-2">
-                    <Button variant="outline" size="sm" onClick={() => cancel()}>Cancel</Button>
+                <DialogFooter className="px-4 py-3 border-t flex-row justify-end gap-1">
+                    <Button size="sm" title={pending?.needsDestination ? "Close the active tab and open here instead." : undefined} onClick={() => confirm(pending?.needsDestination ? "replace" : undefined)}>Open</Button>
                     {pending?.needsDestination && (
                         <Button variant="outline" size="sm" title="Keep the current document and add tab(s)." onClick={() => confirm("newTab")}>Open in a new tab</Button>
                     )}
-                    <Button size="sm" title={pending?.needsDestination ? "Close the active tab and open here instead." : undefined} onClick={() => confirm(pending?.needsDestination ? "replace" : undefined)}>Open</Button>
+                    <Button variant="outline" size="sm" onClick={() => cancel()}>Cancel</Button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>
+    );
+}
+
+/** Summary lines for the pending open. Reads pendingOpenAtom directly, so the parent passes no props. */
+function PendingSummary() {
+    const pending = useAtomValue(pendingOpenAtom);
+    if (!pending) {
+        return null;
+    }
+    return (
+        <ul className="pl-4 text-xs text-muted-foreground flex flex-col gap-1 list-disc">
+            {pending.summary.map((line, i) => (
+                <li key={i}>{line}</li>
+            ))}
+        </ul>
     );
 }
 
