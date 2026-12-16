@@ -46,11 +46,11 @@ export function OpenConfirmDialog() {
 
                 <DialogFooter className="px-4 py-3 border-t flex-row justify-end gap-1">
                     <Button size="sm" title={pending?.needsDestination ? "Close the active tab and open here instead." : undefined} onClick={() => confirm(pending?.needsDestination ? "replace" : undefined)}>
-                        Open
+                        {pending?.needsDestination ? "Replace" : "Open"}
                     </Button>
                     {pending?.needsDestination && (
                         <Button variant="outline" size="sm" title="Keep the current document and add tab(s)." onClick={() => confirm("newTab")}>
-                            Open in a new tab
+                            New tab
                         </Button>
                     )}
                     <Button variant="outline" size="sm" onClick={() => cancel()}>
