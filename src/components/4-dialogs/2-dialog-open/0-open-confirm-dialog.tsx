@@ -71,7 +71,7 @@ function OpenMultipleFiles() {
         return null;
     }
     return (
-        <fieldset className="flex flex-col gap-2">
+        <fieldset className="flex-1 flex flex-col gap-2">
             <legend className="text-xs font-semibold">
                 Same-size images
             </legend>
@@ -92,7 +92,7 @@ function GridConfirm() {
         return null;
     }
     return (
-        <fieldset className="flex items-center gap-x-6">
+        <fieldset className="flex-1 flex items-center gap-x-6">
             <Label className="h-7 flex items-center gap-1.5 cursor-pointer">
                 <Checkbox checked={pending.useGrid} onCheckedChange={(checked) => update({ useGrid: checked === true })} />
                 Open as grid
@@ -142,7 +142,7 @@ function GroupingChoice() {
         return null;
     }
     return (
-        <fieldset className="flex flex-col gap-2">
+        <fieldset className="flex-1 flex flex-col gap-2">
             <legend className="text-xs font-semibold">
                 Pixi frame grouping
             </legend>
@@ -178,6 +178,8 @@ function PendingSummary() {
         </div>
     );
 }
+
+//---------------------------------------------------------------------------
 
 function ChoiceRow({ id, value, title, hint }: { id: string; value: string; title: string; hint: string; }) {
     return (
