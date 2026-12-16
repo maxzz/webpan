@@ -5,8 +5,8 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/ui/shadcn/input";
 import { Label } from "@/ui/shadcn/label";
 import { RadioGroup, RadioGroupItem } from "@/ui/shadcn/radio-group";
-import { type GroupingMode } from "../0-model/0-types";
-import { cancelOpenAtom, confirmOpenAtom, pendingOpenAtom, updatePendingOpenAtom, type StillsInterpretation } from "../1-store/2-open-files-atoms";
+import { type GroupingMode } from "../../0-model/0-types";
+import { cancelOpenAtom, confirmOpenAtom, pendingOpenAtom, updatePendingOpenAtom, type StillsInterpretation } from "./9-open-files-atoms";
 
 /**
  * Atom-driven open confirmation: shown whenever buildPendingOpen found a
@@ -111,7 +111,7 @@ function GridConfirm() {
                     Auto-detected {pending.gridSuggestion.cols}×{pending.gridRows} grid — adjust if needed.
                 </p>
             )}
-            
+
             <div className="flex items-center gap-2">
                 <Label className="text-xs" htmlFor="open-grid-cols">Columns</Label>
                 <Input
