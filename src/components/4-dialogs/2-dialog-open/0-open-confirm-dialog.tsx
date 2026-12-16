@@ -94,35 +94,35 @@ function GridConfirm() {
     return (
         <fieldset className="flex items-center gap-x-6">
             <Label className="h-7 flex items-center gap-1.5 cursor-pointer">
-                <Checkbox checked={pending.useGrid} onCheckedChange={(checked) => update({ useGrid: checked === true })}/>
+                <Checkbox checked={pending.useGrid} onCheckedChange={(checked) => update({ useGrid: checked === true })} />
                 Open as grid
             </Label>
 
             {pending.useGrid && (
-            <div className="flex items-center gap-2">
-                <Label className="font-normal gap-1.5">
-                    Cols
-                    <Input
-                        className="h-7 w-12"
-                        type="number"
-                        min={1}
-                        disabled={!pending.useGrid}
-                        value={pending.gridCols}
-                        onChange={(e) => update({ gridCols: Number(e.target.value) })}
-                    />
-                </Label>
-                <Label className="font-normal gap-1.5">
-                    Rows
-                    <Input
-                        className="h-7 w-12"
-                        type="number"
-                        min={1}
-                        disabled={!pending.useGrid}
-                        value={pending.gridRows}
-                        onChange={(e) => update({ gridRows: Number(e.target.value) })}
-                    />
-                </Label>
-            </div>
+                <div className="flex items-center gap-2">
+                    <Label className="font-normal gap-1.5">
+                        Cols
+                        <Input
+                            className="h-7 w-12"
+                            type="number"
+                            min={1}
+                            disabled={!pending.useGrid}
+                            value={pending.gridCols}
+                            onChange={(e) => update({ gridCols: Number(e.target.value) })}
+                        />
+                    </Label>
+                    <Label className="font-normal gap-1.5">
+                        Rows
+                        <Input
+                            className="h-7 w-12"
+                            type="number"
+                            min={1}
+                            disabled={!pending.useGrid}
+                            value={pending.gridRows}
+                            onChange={(e) => update({ gridRows: Number(e.target.value) })}
+                        />
+                    </Label>
+                </div>
             )}
 
             {/* {pending.gridSuggestion && (
@@ -162,16 +162,21 @@ function PendingSummary() {
     if (!pending) {
         return null;
     }
-    return (<>
+    return (
         <div className="flex flex-col gap-1">
-            Summary:
+            <div className="flex flex-col gap-1">
+                Summary:
+            </div>
+
+            <ul className="pl-4 text-xs text-muted-foreground flex flex-col gap-1">
+                {pending.summary.map(
+                    (line, i) => (
+                        <li key={i}>{line}</li>
+                    )
+                )}
+            </ul>
         </div>
-        <ul className="pl-4 text-xs text-muted-foreground flex flex-col gap-1 list-disc">
-            {pending.summary.map((line, i) => (
-                <li key={i}>{line}</li>
-            ))}
-        </ul>
-    </>);
+    );
 }
 
 function ChoiceRow({ id, value, title, hint }: { id: string; value: string; title: string; hint: string; }) {
