@@ -9,7 +9,7 @@ import { exportAllFramesAtom, exportCurrentFrameAtom } from "../../1-store/3-exp
 
 const SPEEDS = [0.25, 0.5, 1, 1.5, 2, 4];
 
-export function Transport() {
+export function Panel_Transport() {
     const doc = useAtomValue(activeDocumentAtom);
     const sequence = useAtomValue(activeSequenceAtom);
     const playback = useAtomValue(activePlaybackAtom);

@@ -5,9 +5,9 @@ import { playerTickerAtom } from "../../1-store/1-player-atoms";
 import { restoreDocumentsAtom } from "../../1-store/5-restore";
 import { OpenConfirmDialog } from "@/components/4-dialogs/2-dialog-open/0-open-confirm-dialog";
 import { TabsBar } from "../1-tabs-bar/0-all-tabs-bar";
-import { Preview } from "../2-preview/0-all-preview";
-import { Transport } from "../3-transport/0-all-transport";
-import { Filmstrip } from "../4-filmstrip/0-all-filmstrip";
+import { Panel_Preview } from "../2-preview/0-all-preview";
+import { Panel_Transport } from "../3-transport/0-all-transport";
+import { Panel_Filmstrip } from "../4-filmstrip/0-all-filmstrip";
 import { EmptyState } from "../5-empty-state/0-all-empty-state";
 
 /**
@@ -23,24 +23,33 @@ export function Editor() {
     return (
         <div className="size-full min-h-0 text-xs bg-background flex flex-col">
             <TabsBar />
-            {hasDocuments ? (
-                <ResizablePanelGroup orientation="horizontal" defaultLayout={{ preview: 68, filmstrip: 32 }} className="min-h-0 flex-1">
-                    <ResizablePanel id="preview" minSize={35}>
-                        <div className="size-full min-h-0 flex flex-col">
-                            <div className="min-h-0 flex-1">
-                                <Preview />
+
+            {hasDocuments
+                ? (
+                    <ResizablePanelGroup orientation="horizontal" defaultLayout={{ preview: 68, filmstrip: 32 }} className="min-h-0 flex-1">
+
+                        <ResizablePanel id="preview" minSize={35}>
+                            <div className="size-full min-h-0 flex flex-col">
+                                <div className="min-h-0 flex-1">
+                                    <Panel_Preview />
+                                </div>
+
+                                <Panel_Transport />
                             </div>
-                            <Transport />
-                        </div>
-                    </ResizablePanel>
-                    <ResizableHandle withHandle />
-                    <ResizablePanel id="filmstrip" minSize={18}>
-                        <Filmstrip />
-                    </ResizablePanel>
-                </ResizablePanelGroup>
-            ) : (
-                <EmptyState />
-            )}
+                        </ResizablePanel>
+
+                        <ResizableHandle withHandle />
+
+                        <ResizablePanel id="filmstrip" minSize={18}>
+                            <Panel_Filmstrip />
+                        </ResizablePanel>
+
+                    </ResizablePanelGroup>
+                ) : (
+                    <EmptyState />
+                )
+            }
+
             <OpenConfirmDialog />
         </div>
     );

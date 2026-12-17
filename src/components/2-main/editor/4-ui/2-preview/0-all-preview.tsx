@@ -15,7 +15,7 @@ import { PREVIEW_PADDING, RULER_SIZE, computePreviewRulers, previewBoxSize } fro
 import { PreviewRulerX, PreviewRulerY } from "@/components/2-main/editor/4-ui/2-preview/2-rulers";
 import { frameBackdropStyle, previewAreaStyle } from "@/components/4-dialogs/8-3-options/preview-options/3-backdrop-styles";
 
-export function Preview() {
+export function Panel_Preview() {
     const doc = useAtomValue(activeDocumentAtom);
     const sequence = useAtomValue(activeSequenceAtom);
     const playback = useAtomValue(activePlaybackAtom);
