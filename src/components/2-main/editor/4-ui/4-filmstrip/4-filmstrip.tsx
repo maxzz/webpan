@@ -3,10 +3,10 @@ import { motion } from "motion/react";
 import { Checkbox } from "@/ui/shadcn/checkbox";
 import { ScrollArea } from "@/ui/shadcn/scroll-area";
 import { classNames } from "@/utils";
-import { type RuntimeFrame } from "../0-model/0-types";
-import { activeSequenceAtom } from "../1-store/0-documents-atoms";
-import { activePlaybackAtom, compositedFramesAtom, setFrameIndexAtom } from "../1-store/1-player-atoms";
-import { paintFrameThumbnail } from "../3-decode/2-frame-thumbs";
+import { type RuntimeFrame } from "../../0-model/0-types";
+import { activeSequenceAtom } from "../../1-store/0-documents-atoms";
+import { activePlaybackAtom, compositedFramesAtom, setFrameIndexAtom } from "../../1-store/1-player-atoms";
+import { paintFrameThumbnail } from "../../3-decode/2-frame-thumbs";
 
 export function Filmstrip() {
     const sequence = useAtomValue(activeSequenceAtom);
