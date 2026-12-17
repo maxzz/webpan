@@ -10,10 +10,10 @@ import { type GroupingMode } from "../0-model/0-types";
 import { activeDocumentAtom, activeSequenceAtom, regroupActiveDocumentAtom } from "../1-store/0-documents-atoms";
 import { activePlaybackAtom, compositedFramesAtom, selectSequenceAtom } from "../1-store/1-player-atoms";
 import { frameView } from "../3-decode/2-frame-thumbs";
-import { previewViewSettings } from "./preview-options/0-preview-view-settings";
-import { PREVIEW_PADDING, RULER_SIZE, computePreviewRulers, previewBoxSize } from "./preview-options/1-preview-layout";
-import { PreviewRulerX, PreviewRulerY } from "./preview-options/2-rulers";
-import { frameBackdropStyle, previewAreaStyle } from "./preview-options/3-backdrop-styles";
+import { previewViewSettings } from "@/components/4-dialogs/8-3-options/preview-options/0-preview-view-settings";
+import { PREVIEW_PADDING, RULER_SIZE, computePreviewRulers, previewBoxSize } from "@/components/4-dialogs/8-3-options/preview-options/1-preview-layout";
+import { PreviewRulerX, PreviewRulerY } from "@/components/4-dialogs/8-3-options/preview-options/2-rulers";
+import { frameBackdropStyle, previewAreaStyle } from "@/components/4-dialogs/8-3-options/preview-options/3-backdrop-styles";
 
 export function Preview() {
     const doc = useAtomValue(activeDocumentAtom);
