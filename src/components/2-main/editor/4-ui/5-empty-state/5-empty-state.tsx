@@ -1,5 +1,5 @@
 import { Upload } from "lucide-react";
-import { OpenFileButton } from "../1-tabs-bar/1-tabs-bar";
+import { OpenFileButton } from "../1-tabs-bar/0-tabs-bar";
 
 export function EmptyState() {
     return (
