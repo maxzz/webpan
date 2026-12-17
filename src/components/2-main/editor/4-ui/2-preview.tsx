@@ -2,6 +2,7 @@ import { useAtomValue, useSetAtom } from "jotai";
 import { useSnapshot } from "valtio";
 import { motion } from "motion/react";
 import { classNames } from "@/utils";
+import { useResizeObserver } from "@/utils/util-hooks";
 import { appSettings } from "@/store/1-ui-settings";
 import { Label } from "@/ui/shadcn/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/shadcn/select";
@@ -9,11 +10,10 @@ import { type GroupingMode } from "../0-model/0-types";
 import { activeDocumentAtom, activeSequenceAtom, regroupActiveDocumentAtom } from "../1-store/0-documents-atoms";
 import { activePlaybackAtom, compositedFramesAtom, selectSequenceAtom } from "../1-store/1-player-atoms";
 import { frameView } from "../3-decode/2-frame-thumbs";
-
-const checkerStyle = {
-    backgroundImage: 'repeating-conic-gradient(rgba(128,128,128,0.25) 0% 25%, transparent 0% 50%)',
-    backgroundSize: '16px 16px',
-} as const;
+import { previewViewSettings } from "./preview-options/0-preview-view-settings";
+import { PREVIEW_PADDING, RULER_SIZE, computePreviewRulers, previewBoxSize } from "./preview-options/1-preview-layout";
+import { PreviewRulerX, PreviewRulerY } from "./preview-options/2-rulers";
+import { frameBackdropStyle, previewAreaStyle } from "./preview-options/3-backdrop-styles";
 
 export function Preview() {
     const doc = useAtomValue(activeDocumentAtom);
@@ -23,6 +23,15 @@ export function Preview() {
     const selectSequence = useSetAtom(selectSequenceAtom);
     const regroup = useSetAtom(regroupActiveDocumentAtom);
     const { showFrameBorder } = useSnapshot(appSettings);
+    const viewSettings = useSnapshot(previewViewSettings);
+    const box = useSnapshot(previewBoxSize);
+    const measure = useResizeObserver<HTMLDivElement>({
+        box: "border-box",
+        onResize: ({ width, height }) => {
+            previewBoxSize.width = width ?? 0;
+            previewBoxSize.height = height ?? 0;
+        },
+    });
 
     if (!doc || !sequence) {
         return <div className="size-full text-xs text-muted-foreground grid place-items-center">No document</div>;
@@ -32,6 +41,11 @@ export function Preview() {
     const showSequenceSelect = doc.sequences.length > 1;
     const view = frame ? frameView(frame, composited) : null;
     const showRaw = !!frame && !composited && !!frame.patchCanvas;
+
+    // Rulers measure the drawn canvas, so they only apply when it is shown (not the <img> fallback).
+    const rulers = viewSettings.showRulers && view && !doc.fallbackUrl && !frame?.fallbackUrl
+        ? computePreviewRulers(box, { width: view.width, height: view.height })
+        : null;
 
     return (
         <div className="size-full min-h-0 flex flex-col">
@@ -79,18 +93,35 @@ export function Preview() {
                 </div>
             )}
 
+            <div
+                className="flex-1 min-h-0 grid"
+                style={{
+                    gridTemplateColumns: rulers ? `${RULER_SIZE}px minmax(0,1fr)` : "minmax(0,1fr)",
+                    gridTemplateRows: rulers ? `${RULER_SIZE}px minmax(0,1fr)` : "minmax(0,1fr)",
+                }}
+            >
+                {rulers && (
+                    <>
+                        <div className="bg-muted border-b border-r" />
+                        <PreviewRulerX layout={rulers} />
+                        <PreviewRulerY layout={rulers} />
+                    </>
+                )}
+
             <motion.div
+                ref={measure.ref}
                 key={doc.id}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.15 }}
-                className="p-4 min-h-0 overflow-hidden flex-1 grid place-items-center"
-                style={checkerStyle}
+                className="min-h-0 min-w-0 overflow-hidden grid place-items-center"
+                style={{ ...previewAreaStyle(viewSettings), padding: PREVIEW_PADDING }}
             >
                 {doc.fallbackUrl || frame?.fallbackUrl ? (
                     <img
                         src={doc.fallbackUrl ?? frame?.fallbackUrl ?? undefined}
                         alt={doc.title}
+                        style={frameBackdropStyle(viewSettings)}
                         className={classNames("max-w-full max-h-full object-contain", showFrameBorder && "outline-[1.5px] outline-dotted outline-primary/70")}
                     />
                 ) : frame && view ? (
@@ -110,12 +141,14 @@ export function Preview() {
                         }}
                         // Outline hugs the logical frame (incl. transparent margins) at its
                         // displayed size, so per-frame size changes snap visibly frame to frame.
+                        style={frameBackdropStyle(viewSettings)}
                         className={classNames("max-w-full max-h-full object-contain", showFrameBorder && "outline-[1.5px] outline-dotted outline-primary/70")}
                     />
                 ) : (
                     <span className="text-xs text-muted-foreground">No frames</span>
                 )}
             </motion.div>
+            </div>
 
             {frame && (
                 <div className="shrink-0 px-3 py-1.5 text-xs text-muted-foreground border-t flex items-center gap-3">

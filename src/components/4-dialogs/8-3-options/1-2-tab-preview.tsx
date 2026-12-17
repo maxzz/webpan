@@ -3,12 +3,23 @@ import { useSnapshot } from "valtio";
 import { appSettings } from "@/store/1-ui-settings";
 import { Switch } from "@/ui/shadcn/switch";
 import { OptionLabel } from "./8-option-label";
+import { CheckerboardSwitch, DarkBackgroundSwitch, FrameColorRow, ShowRulersSwitch } from "@/components/2-main/editor/4-ui/preview-options/4-option-controls";
 
 export function Tab_Preview() {
     return (
         <div className="flex flex-col gap-2">
             <SubHeader>Canvas frame</SubHeader>
             <ShowFrameBorderSwitch />
+
+            <SubHeader>Background</SubHeader>
+            <DarkBackgroundSwitch />
+
+            <SubHeader>Frame backdrop</SubHeader>
+            <CheckerboardSwitch />
+            <FrameColorRow />
+
+            <SubHeader>Rulers</SubHeader>
+            <ShowRulersSwitch />
         </div>
     );
 }
