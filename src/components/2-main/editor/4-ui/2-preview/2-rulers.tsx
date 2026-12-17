@@ -1,4 +1,4 @@
-import { type RulerLayout } from "./1-preview-layout";
+import { type RulerLayout } from "../../../../4-dialogs/8-3-options/preview-options/1-preview-layout";
 
 /** Horizontal ruler along the top edge of the preview cell (same column as the image area). */
 export function PreviewRulerX({ layout }: { layout: RulerLayout; }) {

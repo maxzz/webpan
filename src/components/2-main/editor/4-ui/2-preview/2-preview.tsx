@@ -12,7 +12,7 @@ import { activePlaybackAtom, compositedFramesAtom, selectSequenceAtom } from "..
 import { frameView } from "../../3-decode/2-frame-thumbs";
 import { previewViewSettings } from "@/components/4-dialogs/8-3-options/preview-options/0-preview-view-settings";
 import { PREVIEW_PADDING, RULER_SIZE, computePreviewRulers, previewBoxSize } from "@/components/4-dialogs/8-3-options/preview-options/1-preview-layout";
-import { PreviewRulerX, PreviewRulerY } from "@/components/4-dialogs/8-3-options/preview-options/2-rulers";
+import { PreviewRulerX, PreviewRulerY } from "@/components/2-main/editor/4-ui/2-preview/2-rulers";
 import { frameBackdropStyle, previewAreaStyle } from "@/components/4-dialogs/8-3-options/preview-options/3-backdrop-styles";
 
 export function Preview() {
