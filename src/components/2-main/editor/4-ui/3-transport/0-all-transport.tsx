@@ -3,9 +3,9 @@ import { ChevronLeft, ChevronRight, Download, FileArchive, Pause, Play, Repeat, 
 import { Button } from "@/ui/shadcn/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/shadcn/select";
 import { Slider } from "@/ui/shadcn/slider";
-import { activeDocumentAtom, activeSequenceAtom } from "../1-store/0-documents-atoms";
-import { activePlaybackAtom, setFrameIndexAtom, setSpeedAtom, stepFrameAtom, toggleLoopAtom, togglePlayAtom } from "../1-store/1-player-atoms";
-import { exportAllFramesAtom, exportCurrentFrameAtom } from "../1-store/3-export-atoms";
+import { activeDocumentAtom, activeSequenceAtom } from "../../1-store/0-documents-atoms";
+import { activePlaybackAtom, setFrameIndexAtom, setSpeedAtom, stepFrameAtom, toggleLoopAtom, togglePlayAtom } from "../../1-store/1-player-atoms";
+import { exportAllFramesAtom, exportCurrentFrameAtom } from "../../1-store/3-export-atoms";
 
 const SPEEDS = [0.25, 0.5, 1, 1.5, 2, 4];
 

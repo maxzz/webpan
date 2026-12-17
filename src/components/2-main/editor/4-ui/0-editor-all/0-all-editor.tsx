@@ -1,14 +1,14 @@
 import { useAtomValue } from "jotai";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/ui/shadcn/resizable";
-import { hasDocumentsAtom } from "../1-store/0-documents-atoms";
-import { playerTickerAtom } from "../1-store/1-player-atoms";
-import { restoreDocumentsAtom } from "../1-store/5-restore";
+import { hasDocumentsAtom } from "../../1-store/0-documents-atoms";
+import { playerTickerAtom } from "../../1-store/1-player-atoms";
+import { restoreDocumentsAtom } from "../../1-store/5-restore";
 import { OpenConfirmDialog } from "@/components/4-dialogs/2-dialog-open/0-open-confirm-dialog";
-import { TabsBar } from "./1-tabs-bar";
-import { Preview } from "./2-preview";
-import { Transport } from "./3-transport";
-import { Filmstrip } from "./4-filmstrip";
-import { EmptyState } from "./5-empty-state";
+import { TabsBar } from "../1-tabs-bar/0-all-tabs-bar";
+import { Preview } from "../2-preview/0-all-preview";
+import { Transport } from "../3-transport/0-all-transport";
+import { Filmstrip } from "../4-filmstrip/0-all-filmstrip";
+import { EmptyState } from "../5-empty-state/0-all-empty-state";
 
 /**
  * Editor root: the core of the application's UI.

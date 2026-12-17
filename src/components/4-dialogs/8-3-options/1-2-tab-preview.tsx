@@ -3,7 +3,7 @@ import { useSnapshot } from "valtio";
 import { appSettings } from "@/store/1-ui-settings";
 import { Switch } from "@/ui/shadcn/switch";
 import { OptionLabel } from "./8-option-label";
-import { CheckerboardSwitch, DarkBackgroundSwitch, FrameColorRow, ShowRulersSwitch } from "@/components/2-main/editor/4-ui/preview-options/4-option-controls";
+import { CheckerboardSwitch, DarkBackgroundSwitch, FrameColorRow, ShowRulersSwitch } from "./preview-options/4-option-controls";
 
 export function Tab_Preview() {
     return (

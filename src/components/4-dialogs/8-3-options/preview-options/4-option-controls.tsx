@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { useSnapshot } from "valtio";
-import { OptionLabel } from "@/components/4-dialogs/8-3-options/8-option-label";
+import { OptionLabel } from "../8-option-label";
 import { Switch } from "@/ui/shadcn/switch";
 import { previewViewSettings } from "./0-preview-view-settings";
 
