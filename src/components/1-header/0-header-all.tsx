@@ -3,6 +3,7 @@ import { MainPage, APP_NAME, navigateToPageAtom } from "@/components/5-welcome/a
 import { AppLogo } from "@/components/5-welcome/2-app-logo";
 import { ButtonOptions } from "./7-btn-options";
 import { ButtonThemeToggle } from "./8-btn-theme-toggle";
+import { ExportButtons } from "../2-main/editor/4-ui/3-navigation/1-export-buttons";
 
 export function Header() {
     const navigate = useSetAtom(navigateToPageAtom);
@@ -20,6 +21,7 @@ export function Header() {
             </button>
 
             <div className="flex items-center gap-2">
+            <ExportButtons />
                 <ButtonOptions />
                 <ButtonThemeToggle />
             </div>

@@ -5,9 +5,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Slider } from "@/ui/shadcn/slider";
 import { activeDocumentAtom, activeSequenceAtom } from "../../1-store/0-documents-atoms";
 import { activePlaybackAtom, setFrameIndexAtom, setSpeedAtom, stepFrameAtom, toggleLoopAtom, togglePlayAtom } from "../../1-store/1-player-atoms";
-import { ExportButtons } from "./1-export-buttons";
 
-export function Panel_Transport() {
+export function Panel_Navigation() {
     const sequence = useAtomValue(activeSequenceAtom);
     const playback = useAtomValue(activePlaybackAtom);
     const setFrame = useSetAtom(setFrameIndexAtom);
@@ -17,7 +16,7 @@ export function Panel_Transport() {
     const controlsDisabled = useTransportControlsDisabled();
 
     return (
-        <div className="shrink-0 px-3 py-2 border-t flex flex-col gap-2">
+        <div className="shrink-0 px-3 py-3 border-t flex flex-col gap-y-3">
             <div className="flex items-center gap-2">
                 <Slider
                     value={[frameIndex]}
@@ -27,16 +26,15 @@ export function Panel_Transport() {
                     disabled={controlsDisabled}
                     onValueChange={(values) => setFrame(values[0] ?? 0)}
                 />
-                <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-                    {frameCount > 0 ? frameIndex + 1 : 0} / {frameCount}
-                </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="relative flex flex-wrap items-center justify-center gap-1.5">
                 <FrameStepButtons />
                 <PlaybackSpeedSelect />
-
-                <ExportButtons />
+                
+                <span className="absolute right-0.5 shrink-0 text-xs tabular-nums text-muted-foreground">
+                    {frameCount > 0 ? frameIndex + 1 : 0} / {frameCount}
+                </span>
             </div>
         </div>
     );
