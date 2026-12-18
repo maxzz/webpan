@@ -4,6 +4,7 @@ import { appSettings } from "@/store/1-ui-settings";
 import { Switch } from "@/ui/shadcn/switch";
 import { OptionLabel } from "./8-option-label";
 import { CheckerboardSwitch, DarkBackgroundSwitch, FrameColorRow, ShowRulersSwitch } from "./preview-options/4-option-controls";
+import { GuideColorRow, GuidesSpanRow, LockGuidesSwitch } from "@/components/2-main/editor/4-ui/2-preview/3-guides/6-guide-option-controls";
 
 export function Tab_Preview() {
     return (
@@ -20,6 +21,11 @@ export function Tab_Preview() {
 
             <SubHeader>Rulers</SubHeader>
             <ShowRulersSwitch />
+
+            <SubHeader>Guides</SubHeader>
+            <LockGuidesSwitch />
+            <GuideColorRow />
+            <GuidesSpanRow />
         </div>
     );
 }

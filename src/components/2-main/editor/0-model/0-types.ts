@@ -67,6 +67,15 @@ export interface StoredBlobRef {
     type: string;
 }
 
+export type GuideAxis = 'horizontal' | 'vertical';
+
+/** Preview ruler guides in image pixels: `horizontal` holds y positions, `vertical` holds x positions. */
+export interface StoredGuides {
+    horizontal: number[];
+    vertical: number[];
+    locked: boolean; // Existing guides can't be moved or removed; new ones can still be added
+}
+
 export interface StoredDocument {
     id: string;
     title: string;
@@ -82,6 +91,7 @@ export interface StoredDocument {
     gridRows?: number;
     /** GIF NETSCAPE loop count: 0 = loop forever, N = N passes. Absent = 1 pass (GIF) / unset (other kinds). */
     loopCount?: number;
+    guides?: StoredGuides;
 }
 
 // ---------------------------------------------------------------------------
