@@ -15,7 +15,7 @@ import { PREVIEW_PADDING, RULER_SIZE, computePreviewRulers, previewBoxSize } fro
 import { PreviewRulerX, PreviewRulerY } from "@/components/2-main/editor/4-ui/2-preview/2-rulers";
 import { frameBackdropStyle, previewAreaStyle } from "@/components/4-dialogs/8-3-options/preview-options/3-backdrop-styles";
 
-export function Preview() {
+export function Panel_Preview() {
     const doc = useAtomValue(activeDocumentAtom);
     const sequence = useAtomValue(activeSequenceAtom);
     const playback = useAtomValue(activePlaybackAtom);
@@ -51,23 +51,31 @@ export function Preview() {
         <div className="size-full min-h-0 flex flex-col">
             {(showSequenceSelect || doc.kind === 'sprite-json' || doc.kind === 'sequence') && (
                 <div className="shrink-0 px-3 py-2 border-b flex flex-wrap items-center gap-3">
+
                     {showSequenceSelect && (
                         <div className="flex items-center gap-2">
-                            <Label className="text-xs" htmlFor="editor-sequence-select">Sequence</Label>
+                            <Label className="text-xs" htmlFor="editor-sequence-select">
+                                Sequence
+                            </Label>
+
                             <Select value={sequence.id} onValueChange={(value) => selectSequence(value)}>
                                 <SelectTrigger id="editor-sequence-select" size="sm" className="min-w-36">
                                     <SelectValue />
                                 </SelectTrigger>
+
                                 <SelectContent position="popper" align="start">
-                                    {doc.sequences.map((seq) => (
-                                        <SelectItem key={seq.id} value={seq.id}>
-                                            {seq.name} ({seq.frames.length})
-                                        </SelectItem>
-                                    ))}
+                                    {doc.sequences.map(
+                                        (seq) => (
+                                            <SelectItem key={seq.id} value={seq.id}>
+                                                {seq.name} ({seq.frames.length})
+                                            </SelectItem>
+                                        )
+                                    )}
                                 </SelectContent>
                             </Select>
                         </div>
                     )}
+
                     {(doc.kind === 'sprite-json' || doc.kind === 'sequence') && (
                         <div className="flex items-center gap-2">
                             <Label className="text-xs" htmlFor="editor-grouping-select">Grouping</Label>
@@ -81,6 +89,7 @@ export function Preview() {
                                 <SelectTrigger id="editor-grouping-select" size="sm" className="min-w-44">
                                     <SelectValue />
                                 </SelectTrigger>
+
                                 <SelectContent position="popper" align="start">
                                     <SelectItem value="A">A — Group by prefix</SelectItem>
                                     <SelectItem value="B">B — Single sorted sequence</SelectItem>
@@ -89,7 +98,10 @@ export function Preview() {
                             </Select>
                         </div>
                     )}
-                    <span className="ml-auto text-xs text-muted-foreground truncate" title={doc.title}>{doc.title}</span>
+
+                    <span className="ml-auto text-xs text-muted-foreground truncate" title={doc.title}>
+                        {doc.title}
+                    </span>
                 </div>
             )}
 
@@ -108,58 +120,85 @@ export function Preview() {
                     </>
                 )}
 
-            <motion.div
-                ref={measure.ref}
-                key={doc.id}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.15 }}
-                className="min-h-0 min-w-0 overflow-hidden grid place-items-center"
-                style={{ ...previewAreaStyle(viewSettings), padding: PREVIEW_PADDING }}
-            >
-                {doc.fallbackUrl || frame?.fallbackUrl ? (
-                    <img
-                        src={doc.fallbackUrl ?? frame?.fallbackUrl ?? undefined}
-                        alt={doc.title}
-                        style={frameBackdropStyle(viewSettings)}
-                        className={classNames("max-w-full max-h-full object-contain", showFrameBorder && "outline-[1.5px] outline-dotted outline-primary/70")}
-                    />
-                ) : frame && view ? (
-                    <canvas
-                        ref={(node) => {
-                            if (!node) return;
-                            const source = view.source;
-                            if (!source) return;
-                            if (node.width !== view.width || node.height !== view.height) {
-                                node.width = view.width;
-                                node.height = view.height;
-                            }
-                            const ctx = node.getContext('2d');
-                            if (!ctx) return;
-                            ctx.clearRect(0, 0, node.width, node.height);
-                            ctx.drawImage(source, 0, 0);
-                        }}
-                        // Outline hugs the logical frame (incl. transparent margins) at its
-                        // displayed size, so per-frame size changes snap visibly frame to frame.
-                        style={frameBackdropStyle(viewSettings)}
-                        className={classNames("max-w-full max-h-full object-contain", showFrameBorder && "outline-[1.5px] outline-dotted outline-primary/70")}
-                    />
-                ) : (
-                    <span className="text-xs text-muted-foreground">No frames</span>
-                )}
-            </motion.div>
+                <motion.div
+                    ref={measure.ref}
+                    key={doc.id}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.15 }}
+                    className="min-h-0 min-w-0 overflow-hidden grid place-items-center"
+                    style={{ ...previewAreaStyle(viewSettings), padding: PREVIEW_PADDING }}
+                >
+                    {doc.fallbackUrl || frame?.fallbackUrl
+                        ? (
+                            <img
+                                src={doc.fallbackUrl ?? frame?.fallbackUrl ?? undefined}
+                                alt={doc.title}
+                                style={frameBackdropStyle(viewSettings)}
+                                className={classNames("max-w-full max-h-full object-contain", showFrameBorder && "outline-[1.5px] outline-dotted outline-primary/70")}
+                            />
+                        ) : frame && view
+                            ? (
+                                <canvas
+                                    ref={(node) => {
+                                        if (!node) {
+                                            return;
+                                        }
+                                        const source = view.source;
+                                        if (!source) {
+                                            return;
+                                        }
+                                        if (node.width !== view.width || node.height !== view.height) {
+                                            node.width = view.width;
+                                            node.height = view.height;
+                                        }
+                                        const ctx = node.getContext('2d');
+                                        if (!ctx) {
+                                            return;
+                                        }
+                                        ctx.clearRect(0, 0, node.width, node.height);
+                                        ctx.drawImage(source, 0, 0);
+                                    }}
+                                    // Outline hugs the logical frame (incl. transparent margins) at its
+                                    // displayed size, so per-frame size changes snap visibly frame to frame.
+                                    style={frameBackdropStyle(viewSettings)}
+                                    className={classNames("max-w-full max-h-full object-contain", showFrameBorder && "outline-[1.5px] outline-dotted outline-primary/70")}
+                                />
+                            )
+                            : (
+                                <span className="text-xs text-muted-foreground">No frames</span>
+                            )
+                    }
+                </motion.div>
             </div>
 
             {frame && (
                 <div className="shrink-0 px-3 py-1.5 text-xs text-muted-foreground border-t flex items-center gap-3">
-                    <span className="truncate" title={frame.name}>{frame.name}</span>
-                    {showRaw ? (
-                        <span className="shrink-0">{frame.patchCanvas!.width}×{frame.patchCanvas!.height} @ ({frame.patchX ?? 0}, {frame.patchY ?? 0}) raw</span>
-                    ) : (
-                        <span className="shrink-0">{frame.width}×{frame.height}</span>
+                    <span className="truncate" title={frame.name}>
+                        {frame.name}
+                    </span>
+
+                    {showRaw
+                        ? (
+                            <span className="shrink-0">
+                                {frame.patchCanvas!.width}×{frame.patchCanvas!.height} @ ({frame.patchX ?? 0}, {frame.patchY ?? 0}) raw
+                            </span>
+                        ) : (
+                            <span className="shrink-0">
+                                {frame.width}×{frame.height}
+                            </span>
+                        )
+                    }
+
+                    <span className="shrink-0">{frame.durationMs}
+                        {' '}ms
+                    </span>
+
+                    {doc.fallbackUrl && (
+                        <span className="shrink-0 text-orange-600">
+                            img fallback — no frame access
+                        </span>
                     )}
-                    <span className="shrink-0">{frame.durationMs} ms</span>
-                    {doc.fallbackUrl && <span className="shrink-0 text-orange-600">img fallback — no frame access</span>}
                 </div>
             )}
         </div>
