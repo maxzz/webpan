@@ -14,6 +14,9 @@ import { previewViewSettings } from "@/components/4-dialogs/8-3-options/preview-
 import { PREVIEW_PADDING, RULER_SIZE, computePreviewRulers, previewBoxSize } from "@/components/4-dialogs/8-3-options/preview-options/1-preview-layout";
 import { PreviewRulerX, PreviewRulerY } from "@/components/2-main/editor/4-ui/2-preview/2-rulers";
 import { frameBackdropStyle, previewAreaStyle } from "@/components/4-dialogs/8-3-options/preview-options/3-backdrop-styles";
+import { GuidesLayer } from "./3-guides/2-guides-layer";
+import { GuidesCornerButton } from "./3-guides/3-guides-menu";
+import { GuidePositionDialog } from "./3-guides/4-guide-position-dialog";
 
 export function Panel_Preview() {
     const doc = useAtomValue(activeDocumentAtom);
@@ -106,6 +109,7 @@ export function Panel_Preview() {
             )}
 
             <div
+                data-guides-root
                 className="flex-1 min-h-0 grid"
                 style={{
                     gridTemplateColumns: rulers ? `${RULER_SIZE}px minmax(0,1fr)` : "minmax(0,1fr)",
@@ -114,7 +118,7 @@ export function Panel_Preview() {
             >
                 {rulers && (
                     <>
-                        <div className="bg-muted border-b border-r" />
+                        <GuidesCornerButton />
                         <PreviewRulerX layout={rulers} />
                         <PreviewRulerY layout={rulers} />
                     </>
@@ -126,7 +130,7 @@ export function Panel_Preview() {
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={{ duration: 0.15 }}
-                    className="min-h-0 min-w-0 overflow-hidden grid place-items-center"
+                    className="relative min-h-0 min-w-0 overflow-hidden grid place-items-center"
                     style={{ ...previewAreaStyle(viewSettings), padding: PREVIEW_PADDING }}
                 >
                     {doc.fallbackUrl || frame?.fallbackUrl
@@ -169,8 +173,12 @@ export function Panel_Preview() {
                                 <span className="text-xs text-muted-foreground">No frames</span>
                             )
                     }
+
+                    {rulers && <GuidesLayer layout={rulers} />}
                 </motion.div>
             </div>
+
+            <GuidePositionDialog />
 
             {frame && (
                 <div className="shrink-0 px-3 py-1.5 text-xs text-muted-foreground border-t flex items-center gap-3">

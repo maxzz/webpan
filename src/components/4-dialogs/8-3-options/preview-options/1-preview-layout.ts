@@ -17,6 +17,8 @@ export interface RulerLayout {
     scale: number;     // displayed px per image px (never upscaled)
     originX: number;   // px, left edge of the image inside the preview cell
     originY: number;   // px, top edge of the image inside the preview cell
+    displayWidth: number;  // px, displayed image width
+    displayHeight: number; // px, displayed image height
     step: number;      // image px between ticks
     ticksX: number[];  // image px positions
     ticksY: number[];
@@ -43,7 +45,7 @@ export function computePreviewRulers(box: { width: number; height: number; }, im
     const ticksY: number[] = [];
     for (let v = 0; v <= image.height; v += step) ticksY.push(v);
 
-    return { scale, originX, originY, step, ticksX, ticksY };
+    return { scale, originX, originY, displayWidth: displayW, displayHeight: displayH, step, ticksX, ticksY };
 }
 
 /** Smallest "nice" step (1, 2, 5 × 10^n) whose on-screen spacing reaches MIN_TICK_SPACING. */
