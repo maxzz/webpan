@@ -20,6 +20,7 @@ export function Panel_Navigation() {
     return (
         <div className="shrink-0 px-3 py-3 border-t flex flex-col gap-y-3">
             <div className="flex flex-col gap-1">
+                <FrameTicks frameCount={frameCount} frameIndex={frameIndex} disabled={controlsDisabled} />
                 <Slider
                     value={[frameIndex]}
                     min={0}
@@ -28,7 +29,6 @@ export function Panel_Navigation() {
                     disabled={controlsDisabled}
                     onValueChange={(values) => setFrame(values[0] ?? 0)}
                 />
-                <FrameTicks frameCount={frameCount} frameIndex={frameIndex} disabled={controlsDisabled} />
             </div>
 
             <div className="relative flex flex-wrap items-center justify-center gap-1.5">
@@ -61,13 +61,13 @@ function FrameTicks({ frameCount, frameIndex, disabled }: { frameCount: number; 
                     ({ index, label }) => {
                         const isCurrent = index === frameIndex;
                         return (
-                            <div key={index} className="absolute top-0 -translate-x-1/2 flex flex-col items-center" style={{ left: `${(index / lastIndex) * 100}%` }}>
-                                <div className={cn("w-px", label ? "h-1.5" : "h-1", isCurrent ? "bg-primary" : "bg-muted-foreground/50")} />
+                            <div key={index} className="absolute bottom-0 -translate-x-1/2 flex flex-col items-center" style={{ left: `${(index / lastIndex) * 100}%` }}>
                                 {label && (
                                     <span className={cn("text-[10px] leading-3 tabular-nums", isCurrent ? "text-foreground" : "text-muted-foreground")}>
                                         {index + 1}
                                     </span>
                                 )}
+                                <div className={cn("w-px", label ? "h-1.5" : "h-1", isCurrent ? "bg-primary" : "bg-muted-foreground/50")} />
                             </div>
                         );
                     }
