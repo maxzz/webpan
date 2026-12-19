@@ -5,8 +5,8 @@ import { ContextMenu, ContextMenuTrigger } from "@/ui/shadcn/context-menu";
 import { useGuideDragHandlers } from "./3-guides/1-guides-drag";
 import { GuidesMenuContent } from "./3-guides/3-guides-menu";
 
-const MINOR_TICK = 3; // px, ordinary smaller tick from the outer edge
-const MID_TICK = 6;   // px, midpoint tick from the outer edge
+const MINOR_TICK = 3; // px, ordinary smaller tick from the inner edge
+const MID_TICK = 6;   // px, midpoint tick from the inner edge
 
 interface LabelPlace {
     hidden: boolean;
@@ -61,9 +61,10 @@ export function PreviewRulerY({ layout }: { layout: RulerLayout; }) {
 
 function RulerTickX({ tick, layout }: { tick: RulerTick; layout: RulerLayout; }) {
     const length = tickLength(tick.kind);
+    const major = tick.kind === 'major';
     return (
         <div
-            className="absolute top-0 w-px bg-muted-foreground/40"
+            className={classNames("absolute w-px bg-muted-foreground/40", major ? "top-0" : "bottom-0")}
             style={{ left: layout.originX + tick.value * layout.scale, height: length }}
         />
     );
@@ -71,9 +72,10 @@ function RulerTickX({ tick, layout }: { tick: RulerTick; layout: RulerLayout; })
 
 function RulerTickY({ tick, layout }: { tick: RulerTick; layout: RulerLayout; }) {
     const length = tickLength(tick.kind);
+    const major = tick.kind === 'major';
     return (
         <div
-            className="absolute left-0 h-px bg-muted-foreground/40"
+            className={classNames("absolute h-px bg-muted-foreground/40", major ? "left-0" : "right-0")}
             style={{ top: layout.originY + tick.value * layout.scale, width: length }}
         />
     );
