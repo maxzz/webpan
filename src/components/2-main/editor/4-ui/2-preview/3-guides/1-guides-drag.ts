@@ -13,6 +13,22 @@ export function guideScreenPos(axis: GuideAxis, pos: number, layout: RulerLayout
     return Math.round(origin + pos * layout.scale);
 }
 
+/**
+ * Snap a local CSS offset to the nearest device pixel. `layerScreenOrigin` is
+ * the guides layer's viewport left (vertical) or top (horizontal). Needed
+ * because a 1 CSS px line is 1.5 device px at 150% scale, and landing on a
+ * half device pixel makes some lines look thicker than others.
+ */
+export function snapLocalToDevicePixel(localCss: number, layerScreenOrigin: number, dpr: number): number {
+    const ratio = dpr > 0 ? dpr : 1;
+    return Math.round((layerScreenOrigin + localCss) * ratio) / ratio - layerScreenOrigin;
+}
+
+/** CSS size of a 1-device-pixel hairline. */
+export function hairlineCssSize(dpr: number): number {
+    return 1 / (dpr > 0 ? dpr : 1);
+}
+
 function dragFromPointer(event: PointerEvent<Element>, axis: GuideAxis, layout: RulerLayout): Omit<GuideDrag, 'axis' | 'index'> | null {
     const root = event.currentTarget.closest(`[${GUIDES_ROOT_ATTR}]`);
     if (!root) {
