@@ -36,8 +36,10 @@ export function PreviewRulerY({ layout }: { layout: RulerLayout; }) {
                 <div className="relative w-full overflow-hidden bg-muted border-r text-[9px] leading-none text-muted-foreground select-none" {...handlers}>
                     {layout.ticksY.map(
                         (v) => (
-                            <div key={v} className="absolute left-0 w-full pl-0.5 border-t border-muted-foreground/40" style={{ top: layout.originY + v * layout.scale }}>
-                                {v}
+                            <div key={v} className="absolute left-0 w-full border-t border-muted-foreground/40" style={{ top: layout.originY + v * layout.scale }}>
+                                <span className="block pt-0.5 pl-0.5 whitespace-nowrap [writing-mode:vertical-rl]">
+                                    {v}
+                                </span>
                             </div>
                         )
                     )}
