@@ -37,7 +37,7 @@ export function PreviewRulerY({ layout }: { layout: RulerLayout; }) {
                     {layout.ticksY.map(
                         (v) => (
                             <div key={v} className="absolute left-0 w-full border-t border-muted-foreground/40" style={{ top: layout.originY + v * layout.scale }}>
-                                <span className="block pt-0.5 pl-0.5 whitespace-nowrap [writing-mode:vertical-rl]">
+                                <span className="block pt-0.5 pl-0.5 whitespace-nowrap [writing-mode:sideways-lr]">
                                     {v}
                                 </span>
                             </div>
