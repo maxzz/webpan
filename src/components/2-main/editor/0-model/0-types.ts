@@ -74,6 +74,8 @@ export interface StoredGuides {
     horizontal: number[];
     vertical: number[];
     locked: boolean; // Existing guides can't be moved or removed; new ones can still be added
+    visible?: boolean;     // Absent = shown. Independent of whether the rulers are visible.
+    showButtons?: boolean; // Absent = hidden. Lock/eye/close strip used while rulers are off.
 }
 
 export interface StoredDocument {

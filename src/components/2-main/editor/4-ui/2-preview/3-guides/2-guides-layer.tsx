@@ -27,10 +27,11 @@ export function GuidesLayer({ layout }: { layout: RulerLayout; }) {
     const { guideColor, guidesSpan } = useSnapshot(previewViewSettings);
     const layerRef = useRef<HTMLDivElement>(null);
     const hairline = useHairlineSnap(layerRef);
+    const showLines = guides.visible !== false;
 
     return (
         <div ref={layerRef} className="absolute inset-0 pointer-events-none" style={{ color: guideColor }}>
-            {AXES.map(
+            {showLines && AXES.map(
                 (axis) => guides[axis].map(
                     (pos, index) => {
                         const dragged = drag?.axis === axis && drag.index === index ? drag : null;
