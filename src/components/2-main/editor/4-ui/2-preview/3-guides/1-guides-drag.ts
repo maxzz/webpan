@@ -1,11 +1,14 @@
 import { type PointerEvent } from "react";
 import { useSetAtom } from "jotai";
 import { type GuideAxis } from "../../../0-model/0-types";
-import { RULER_SIZE, type RulerLayout } from "@/components/4-dialogs/8-3-options/preview-options/1-preview-layout";
-import { endGuideDragAtom, guideDragAtom, type GuideDrag } from "./0-guides-atoms";
+import { type RulerLayout } from "@/components/4-dialogs/8-3-options/preview-options/1-preview-layout";
+import { endGuideDragAtom, guideDragAtom, setGuidesVisibleAtom, type GuideDrag } from "./0-guides-atoms";
 
 /** Marks the preview grid (corner, rulers, cell); pointer positions are measured from it. */
 export const GUIDES_ROOT_ATTR = "data-guides-root";
+
+/** Marks the preview cell; guide pointer positions are measured from this, with or without rulers. */
+export const GUIDES_CELL_ATTR = "data-guides-cell";
 
 /** On-screen offset of a guide inside the preview cell, in px. */
 export function guideScreenPos(axis: GuideAxis, pos: number, layout: RulerLayout): number {
@@ -34,9 +37,13 @@ function dragFromPointer(event: PointerEvent<Element>, axis: GuideAxis, layout: 
     if (!root) {
         return null;
     }
-    const rect = root.getBoundingClientRect();
-    const cursorX = event.clientX - rect.left - RULER_SIZE;
-    const cursorY = event.clientY - rect.top - RULER_SIZE;
+    const cell = root.querySelector(`[${GUIDES_CELL_ATTR}]`);
+    if (!cell) {
+        return null;
+    }
+    const rect = cell.getBoundingClientRect();
+    const cursorX = event.clientX - rect.left;
+    const cursorY = event.clientY - rect.top;
     const along = axis === 'horizontal' ? cursorY : cursorX;
     const origin = axis === 'horizontal' ? layout.originY : layout.originX;
     return {
@@ -54,6 +61,7 @@ function dragFromPointer(event: PointerEvent<Element>, axis: GuideAxis, layout: 
 export function useGuideDragHandlers(axis: GuideAxis, index: number | null, layout: RulerLayout) {
     const setDrag = useSetAtom(guideDragAtom);
     const endDrag = useSetAtom(endGuideDragAtom);
+    const setVisible = useSetAtom(setGuidesVisibleAtom);
 
     return {
         onPointerDown(event: PointerEvent<HTMLElement>) {
@@ -66,6 +74,9 @@ export function useGuideDragHandlers(axis: GuideAxis, index: number | null, layo
             }
             event.preventDefault();
             event.currentTarget.setPointerCapture(event.pointerId);
+            if (index === null) {
+                setVisible(true);
+            }
             setDrag({ axis, index, ...drag });
         },
         onPointerMove(event: PointerEvent<HTMLElement>) {

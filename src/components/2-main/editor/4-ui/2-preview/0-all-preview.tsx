@@ -14,8 +14,9 @@ import { previewViewSettings } from "@/components/4-dialogs/8-3-options/preview-
 import { PREVIEW_PADDING, RULER_SIZE, computePreviewRulers, previewBoxSize } from "@/components/4-dialogs/8-3-options/preview-options/1-preview-layout";
 import { PreviewRulerX, PreviewRulerY } from "@/components/2-main/editor/4-ui/2-preview/2-rulers";
 import { frameBackdropStyle, previewAreaStyle } from "@/components/4-dialogs/8-3-options/preview-options/3-backdrop-styles";
+import { activeGuidesAtom } from "./3-guides/0-guides-atoms";
 import { GuidesLayer } from "./3-guides/2-guides-layer";
-import { GuidesCornerButton } from "./3-guides/3-guides-menu";
+import { GuidesButtonStrip, GuidesCornerButton, GuidesVisibilityButton } from "./3-guides/3-guides-menu";
 import { GuidePositionDialog } from "./3-guides/4-guide-position-dialog";
 
 export function Panel_Preview() {
@@ -27,6 +28,7 @@ export function Panel_Preview() {
     const regroup = useSetAtom(regroupActiveDocumentAtom);
     const { showFrameBorder } = useSnapshot(appSettings);
     const viewSettings = useSnapshot(previewViewSettings);
+    const guides = useAtomValue(activeGuidesAtom);
     const box = useSnapshot(previewBoxSize);
     const measure = useResizeObserver<HTMLDivElement>({
         box: "border-box",
@@ -45,10 +47,12 @@ export function Panel_Preview() {
     const view = frame ? frameView(frame, composited) : null;
     const showRaw = !!frame && !composited && !!frame.patchCanvas;
 
-    // Rulers measure the drawn canvas, so they only apply when it is shown (not the <img> fallback).
-    const rulers = viewSettings.showRulers && view && !doc.fallbackUrl && !frame?.fallbackUrl
+    // Layout measures the drawn canvas, so it only applies when that canvas is shown (not the <img> fallback).
+    const layout = view && !doc.fallbackUrl && !frame?.fallbackUrl
         ? computePreviewRulers(box, { width: view.width, height: view.height })
         : null;
+    const rulers = viewSettings.showRulers ? layout : null;
+    const showGuideStrip = !!layout && !viewSettings.showRulers && !!guides.showButtons;
 
     return (
         <div className="size-full min-h-0 flex flex-col">
@@ -113,19 +117,31 @@ export function Panel_Preview() {
                 className="flex-1 min-h-0 grid"
                 style={{
                     gridTemplateColumns: rulers ? `${RULER_SIZE}px minmax(0,1fr)` : "minmax(0,1fr)",
-                    gridTemplateRows: rulers ? `${RULER_SIZE}px minmax(0,1fr)` : "minmax(0,1fr)",
+                    gridTemplateRows: rulers || showGuideStrip ? `${RULER_SIZE}px minmax(0,1fr)` : "minmax(0,1fr)",
                 }}
             >
                 {rulers && (
                     <>
                         <GuidesCornerButton />
-                        <PreviewRulerX layout={rulers} />
+                        <div className="relative min-w-0 h-full">
+                            <PreviewRulerX layout={rulers} />
+                            <div className="absolute top-0 left-0 z-10">
+                                <GuidesVisibilityButton />
+                            </div>
+                        </div>
                         <PreviewRulerY layout={rulers} />
                     </>
                 )}
 
+                {showGuideStrip && (
+                    <div className="col-span-full">
+                        <GuidesButtonStrip />
+                    </div>
+                )}
+
                 <motion.div
                     ref={measure.ref}
+                    data-guides-cell=""
                     key={doc.id}
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
@@ -174,7 +190,7 @@ export function Panel_Preview() {
                             )
                     }
 
-                    {rulers && <GuidesLayer layout={rulers} />}
+                    {layout && <GuidesLayer layout={layout} />}
                 </motion.div>
             </div>
 

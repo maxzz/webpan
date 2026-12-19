@@ -9,11 +9,22 @@ import { notice } from "@/ui/local-ui/7-toaster";
 // StoredDocument.guides (persisted to IndexedDB with the document); the drag
 // in progress and the undo history are transient.
 
-const EMPTY_GUIDES: StoredGuides = { horizontal: [], vertical: [], locked: false };
+const EMPTY_GUIDES: StoredGuides = { horizontal: [], vertical: [], locked: false, visible: true, showButtons: false };
 
 const HISTORY_LIMIT = 50;
 
-export const activeGuidesAtom = atom<StoredGuides>((get) => get(activeDocumentAtom)?.stored.guides ?? EMPTY_GUIDES);
+/** Fill flags missing from documents saved before visibility and the button strip existed. */
+export function normalizeGuides(guides?: StoredGuides): StoredGuides {
+    return {
+        horizontal: guides?.horizontal ?? [],
+        vertical: guides?.vertical ?? [],
+        locked: guides?.locked ?? false,
+        visible: guides?.visible ?? true,
+        showButtons: guides?.showButtons ?? false,
+    };
+}
+
+export const activeGuidesAtom = atom<StoredGuides>((get) => normalizeGuides(get(activeDocumentAtom)?.stored.guides));
 
 function writeGuides(get: Getter, set: Setter, docId: string, guides: StoredGuides) {
     set(documentsAtom, get(documentsAtom).map((d) => (d.id === docId ? { ...d, stored: { ...d.stored, guides } } : d)));
@@ -97,7 +108,24 @@ export const setGuidesLockedAtom = atom(null, (get, set, locked: boolean) => {
     }
 });
 
-export const addGuideAtom = atom(null, (_get, set, { axis, pos }: { axis: GuideAxis; pos: number; }) => {
+export const setGuidesVisibleAtom = atom(null, (get, set, visible: boolean) => {
+    const doc = get(activeDocumentAtom);
+    if (doc) {
+        writeGuides(get, set, doc.id, { ...get(activeGuidesAtom), visible });
+    }
+});
+
+export const setGuideButtonsAtom = atom(null, (get, set, showButtons: boolean) => {
+    const doc = get(activeDocumentAtom);
+    if (doc) {
+        writeGuides(get, set, doc.id, { ...get(activeGuidesAtom), showButtons });
+    }
+});
+
+export const addGuideAtom = atom(null, (get, set, { axis, pos }: { axis: GuideAxis; pos: number; }) => {
+    if (!get(activeGuidesAtom).visible) {
+        set(setGuidesVisibleAtom, true);
+    }
     set(changeGuidesAtom, (g) => ({ ...positionsOf(g), [axis]: [...g[axis], pos] }));
 });
 

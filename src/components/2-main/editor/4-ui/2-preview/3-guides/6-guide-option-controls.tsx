@@ -6,7 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { OptionLabel } from "@/components/4-dialogs/8-3-options/8-option-label";
 import { previewViewSettings, type GuidesSpan } from "@/components/4-dialogs/8-3-options/preview-options/0-preview-view-settings";
 import { activeDocumentAtom } from "../../../1-store/0-documents-atoms";
-import { activeGuidesAtom, setGuidesLockedAtom } from "./0-guides-atoms";
+import { activeGuidesAtom, setGuideButtonsAtom, setGuidesLockedAtom, setGuidesVisibleAtom } from "./0-guides-atoms";
 
 /** Lock is per document: acts on the active document, disabled when none is open. */
 export function LockGuidesSwitch() {
@@ -21,6 +21,40 @@ export function LockGuidesSwitch() {
                 Lock guides
             </OptionLabel>
             <Switch id={id} checked={locked} disabled={!hasDocument} onCheckedChange={(v) => setLocked(v)} />
+        </div>
+    );
+}
+
+/** Show/hide is per document and independent of whether the rulers are visible. */
+export function ShowGuidesSwitch() {
+    const hasDocument = !!useAtomValue(activeDocumentAtom);
+    const { visible } = useAtomValue(activeGuidesAtom);
+    const setVisible = useSetAtom(setGuidesVisibleAtom);
+    const id = useId();
+
+    return (
+        <div className="flex items-center justify-between gap-4">
+            <OptionLabel htmlFor={id} tip="Show the guide lines of the active document. This is independent of whether the rulers are visible. Also toggled by the eye button beside the lock.">
+                Show guides
+            </OptionLabel>
+            <Switch id={id} checked={visible !== false} disabled={!hasDocument} onCheckedChange={(v) => setVisible(v)} />
+        </div>
+    );
+}
+
+/** Rulers-off strip is per document; unused while rulers are on, when lock and eye always show. */
+export function ShowGuideButtonsSwitch() {
+    const hasDocument = !!useAtomValue(activeDocumentAtom);
+    const { showButtons } = useAtomValue(activeGuidesAtom);
+    const setShowButtons = useSetAtom(setGuideButtonsAtom);
+    const id = useId();
+
+    return (
+        <div className="flex items-center justify-between gap-4">
+            <OptionLabel htmlFor={id} tip="When rulers are hidden, show a strip with the lock, show/hide, and close buttons above the preview. Close hides the strip until this option is turned back on.">
+                Show guide buttons
+            </OptionLabel>
+            <Switch id={id} checked={!!showButtons} disabled={!hasDocument} onCheckedChange={(v) => setShowButtons(v)} />
         </div>
     );
 }
