@@ -77,7 +77,7 @@ function GuideLine({ axis, index, pos, removing, locked, span, layout, hairline 
                     style={lineBoxStyle(axis, pos, span, layout)}
                     {...(locked ? {} : handlers)}
                 >
-                    <Line axis={axis} pos={pos} layout={layout} hairline={hairline} />
+                    <Line axis={axis} pos={pos} layout={layout} hairline={hairline} locked={locked} />
                 </div>
             </ContextMenuTrigger>
 
@@ -86,7 +86,7 @@ function GuideLine({ axis, index, pos, removing, locked, span, layout, hairline 
     );
 }
 
-function Line({ axis, pos, layout, hairline }: { axis: GuideAxis; pos: number; layout: RulerLayout; hairline: HairlineSnap; }) {
+function Line({ axis, pos, layout, hairline, locked }: { axis: GuideAxis; pos: number; layout: RulerLayout; hairline: HairlineSnap; locked?: boolean; }) {
     const cssPos = guideScreenPos(axis, pos, layout);
     const origin = axis === 'horizontal' ? hairline.originY : hairline.originX;
     const snapped = snapLocalToDevicePixel(cssPos, origin, hairline.dpr);
@@ -97,7 +97,8 @@ function Line({ axis, pos, layout, hairline }: { axis: GuideAxis; pos: number; l
     return (
         <div
             className={classNames(
-                "absolute bg-current group-hover:shadow-[0_0_0_1px_currentColor]",
+                "absolute bg-current",
+                !locked && "group-hover:shadow-[0_0_0_1px_currentColor]",
                 axis === 'horizontal' ? "inset-x-0" : "inset-y-0",
             )}
             style={axis === 'horizontal' ? { top: offset, height: thickness } : { left: offset, width: thickness }}
