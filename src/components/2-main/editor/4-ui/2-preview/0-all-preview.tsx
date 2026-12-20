@@ -19,7 +19,7 @@ import { GuidesLayer } from "./3-guides/2-guides-layer";
 import { GuidesButtonStrip, GuidesCornerButton, GuidesVisibilityButton } from "./3-guides/3-guides-menu";
 import { GuidePositionDialog } from "./3-guides/4-guide-position-dialog";
 import { onionSkinSettings } from "./4-onion-skin/8-onion-skin-settings";
-import { useOnionSkinLayers } from "./4-onion-skin/1-onion-skin-atoms";
+import { useOnionSkinLayers } from "./4-onion-skin/a-0-onion-skin-atoms";
 import { paintOnionSkinPreview } from "./4-onion-skin/2-paint-onion-skin";
 
 export function Panel_Preview() {

@@ -7,7 +7,7 @@ import { OpenConfirmDialog } from "@/components/4-dialogs/2-dialog-open/0-open-c
 import { TabsBar } from "../1-tabs-bar/0-all-tabs-bar";
 import { Panel_Preview } from "../2-preview/0-all-preview";
 import { guidesShortcutsAtom } from "../2-preview/3-guides/5-guides-shortcuts";
-import { onionSkinShortcutsAtom } from "../2-preview/4-onion-skin/4-onion-skin-shortcuts";
+import { onionSkinShortcutsAtom } from "../2-preview/4-onion-skin/a-1-onion-skin-shortcuts";
 import { Panel_Navigation } from "../3-navigation/0-all-transport";
 import { Panel_Filmstrip } from "../4-filmstrip/0-all-filmstrip";
 import { EmptyState } from "../5-empty-state/0-all-empty-state";
