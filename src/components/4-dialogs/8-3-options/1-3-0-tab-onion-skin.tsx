@@ -1,5 +1,5 @@
 import { type ReactNode } from "react";
-import { BackwardCountRow, ForwardCountRow, FutureColorRow, MaxOpacityRow, PastColorRow, RawSourceRow, SkinPositionRow } from "@/components/2-main/editor/4-ui/2-preview/4-onion-skin/0-onion-skin-option-controls";
+import { BackwardCountRow, ForwardCountRow, FutureColorRow, MaxOpacityRow, PastColorRow, RawSourceRow, SkinPositionRow } from "@/components/4-dialogs/8-3-options/1-3-1-onion-skin-body";
 
 export function Tab_OnionSkin() {
     return (

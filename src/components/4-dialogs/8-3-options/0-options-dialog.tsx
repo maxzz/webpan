@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { isOpenOptionsDialogAtom } from "./9-types-options";
 import { Tab_General } from "./1-1-tab-general";
 import { Tab_Preview } from "./1-2-tab-preview";
-import { Tab_OnionSkin } from "./1-3-tab-onion-skin";
+import { Tab_OnionSkin } from "./1-3-0-tab-onion-skin";
 
 export function OptionsDialog() {
     const [isOpen, setIsOpen] = useAtom(isOpenOptionsDialogAtom);
