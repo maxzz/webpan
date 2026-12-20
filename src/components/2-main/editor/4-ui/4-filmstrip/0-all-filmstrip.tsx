@@ -7,6 +7,7 @@ import { type RuntimeFrame } from "../../0-model/0-types";
 import { activeSequenceAtom } from "../../1-store/0-documents-atoms";
 import { activePlaybackAtom, compositedFramesAtom, setFrameIndexAtom } from "../../1-store/1-player-atoms";
 import { paintFrameThumbnail } from "../../3-decode/2-frame-thumbs";
+import { useOnionSkinLayers } from "../2-preview/4-onion-skin/1-onion-skin-atoms";
 
 export function Panel_Filmstrip() {
     const sequence = useAtomValue(activeSequenceAtom);
@@ -14,6 +15,8 @@ export function Panel_Filmstrip() {
     const composited = useAtomValue(compositedFramesAtom);
     const setComposited = useSetAtom(compositedFramesAtom);
     const setFrame = useSetAtom(setFrameIndexAtom);
+    const onionLayers = useOnionSkinLayers();
+    const onionIndices = onionLayers.length > 0 ? new Set(onionLayers.map((l) => l.index)) : null;
 
     if (!sequence || sequence.frames.length === 0) {
         return (
@@ -52,6 +55,7 @@ export function Panel_Filmstrip() {
                             composited={composited}
                             isActive={index === (playback?.frameIndex ?? 0)}
                             isPlaying={playback?.isPlaying ?? false}
+                            isDimmed={!!onionIndices && index !== (playback?.frameIndex ?? 0) && !onionIndices.has(index)}
                             onSelect={() => setFrame(index)}
                         />
                     ))}
@@ -61,7 +65,7 @@ export function Panel_Filmstrip() {
     );
 }
 
-function FilmstripThumb({ frame, index, composited, isActive, isPlaying, onSelect }: { frame: RuntimeFrame; index: number; composited: boolean; isActive: boolean; isPlaying: boolean; onSelect: () => void; }) {
+function FilmstripThumb({ frame, index, composited, isActive, isPlaying, isDimmed, onSelect }: { frame: RuntimeFrame; index: number; composited: boolean; isActive: boolean; isPlaying: boolean; isDimmed: boolean; onSelect: () => void; }) {
     const rawTitle = !composited && frame.patchCanvas
         ? ` — raw patch ${frame.patchCanvas.width}x${frame.patchCanvas.height} @ (${frame.patchX ?? 0}, ${frame.patchY ?? 0})`
         : '';
@@ -73,7 +77,7 @@ function FilmstripThumb({ frame, index, composited, isActive, isPlaying, onSelec
             className={classNames(
                 "relative p-1 text-left transition-colors border rounded-md flex flex-col gap-0.5 cursor-pointer",
                 isActive ? (isPlaying ? "border-transparent bg-primary/10" : "border-primary bg-primary/10") : "border-border hover:bg-muted",
-                frame.fallbackUrl ? "opacity-60" : "",
+                isDimmed ? "opacity-35" : frame.fallbackUrl ? "opacity-60" : "",
             )}
         >
             {/* Animated ring lags behind the frame during playback; show only the background then. */}

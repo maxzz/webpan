@@ -18,6 +18,9 @@ import { activeGuidesAtom } from "./3-guides/0-guides-atoms";
 import { GuidesLayer } from "./3-guides/2-guides-layer";
 import { GuidesButtonStrip, GuidesCornerButton, GuidesVisibilityButton } from "./3-guides/3-guides-menu";
 import { GuidePositionDialog } from "./3-guides/4-guide-position-dialog";
+import { onionSkinSettings } from "./4-onion-skin/0-onion-skin-settings";
+import { useOnionSkinLayers } from "./4-onion-skin/1-onion-skin-atoms";
+import { paintOnionSkinPreview } from "./4-onion-skin/2-paint-onion-skin";
 
 export function Panel_Preview() {
     const doc = useAtomValue(activeDocumentAtom);
@@ -30,6 +33,8 @@ export function Panel_Preview() {
     const viewSettings = useSnapshot(previewViewSettings);
     const guides = useAtomValue(activeGuidesAtom);
     const box = useSnapshot(previewBoxSize);
+    const onionLayers = useOnionSkinLayers();
+    const onionSettings = useSnapshot(onionSkinSettings);
     const measure = useResizeObserver<HTMLDivElement>({
         box: "border-box",
         onResize: ({ width, height }) => {
@@ -161,23 +166,9 @@ export function Panel_Preview() {
                             ? (
                                 <canvas
                                     ref={(node) => {
-                                        if (!node) {
-                                            return;
+                                        if (node) {
+                                            paintOnionSkinPreview(node, { frame, view, composited }, sequence.frames, onionLayers, onionSettings);
                                         }
-                                        const source = view.source;
-                                        if (!source) {
-                                            return;
-                                        }
-                                        if (node.width !== view.width || node.height !== view.height) {
-                                            node.width = view.width;
-                                            node.height = view.height;
-                                        }
-                                        const ctx = node.getContext('2d');
-                                        if (!ctx) {
-                                            return;
-                                        }
-                                        ctx.clearRect(0, 0, node.width, node.height);
-                                        ctx.drawImage(source, 0, 0);
                                     }}
                                     // Outline hugs the logical frame (incl. transparent margins) at its
                                     // displayed size, so per-frame size changes snap visibly frame to frame.
