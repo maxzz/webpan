@@ -32,7 +32,7 @@ guidesShortcutsAtom.onMount = () => {
 };
 
 /** Text fields and other inputs keep their own undo; dialogs and menus are not the editor. */
-function isOutsideEditorFocus(target: EventTarget | null): boolean {
+export function isOutsideEditorFocus(target: EventTarget | null): boolean {
     if (!(target instanceof HTMLElement)) {
         return false;
     }

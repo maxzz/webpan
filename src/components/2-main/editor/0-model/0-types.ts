@@ -78,6 +78,13 @@ export interface StoredGuides {
     showButtons?: boolean; // Absent = hidden. Lock/eye/close strip used while rulers are off.
 }
 
+/** Which neighbouring frames the preview shows as onion skins. */
+export type OnionSkinMode = 'off' | 'backward' | 'forward' | 'both';
+
+export function isOnionSkinMode(value: unknown): value is OnionSkinMode {
+    return value === 'off' || value === 'backward' || value === 'forward' || value === 'both';
+}
+
 export interface StoredDocument {
     id: string;
     title: string;
@@ -94,6 +101,7 @@ export interface StoredDocument {
     /** GIF NETSCAPE loop count: 0 = loop forever, N = N passes. Absent = 1 pass (GIF) / unset (other kinds). */
     loopCount?: number;
     guides?: StoredGuides;
+    onionSkin?: OnionSkinMode; // Absent = off
 }
 
 // ---------------------------------------------------------------------------
