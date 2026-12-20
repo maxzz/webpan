@@ -17,7 +17,6 @@ export function OnionSkinButtons() {
 
     return (
         <div className="flex items-center gap-1.5" role="group" aria-label="Onion skin">
-            <div className="mx-0.5 w-px h-5 bg-border" />
             {BUTTONS.map(
                 ({ mode: buttonMode, title }) => {
                     const active = mode === buttonMode;

@@ -32,12 +32,17 @@ export function Panel_Navigation() {
                 />
             </div>
 
-            <div className="relative flex flex-wrap items-center justify-center gap-1.5">
-                <FrameStepButtons />
-                <OnionSkinButtons />
-                <PlaybackSpeedSelect />
-                
-                <span className="absolute right-0.5 shrink-0 text-xs tabular-nums text-muted-foreground">
+            <div className="grid grid-cols-[1fr_auto_1fr] gap-x-2 items-center">
+                <div className="justify-self-start">
+                    <OnionSkinButtons />
+                </div>
+
+                <div className="flex gap-1.5 items-center">
+                    <FrameStepButtons />
+                    <PlaybackSpeedSelect />
+                </div>
+
+                <span className="shrink-0 text-xs tabular-nums text-muted-foreground justify-self-end">
                     {frameCount > 0 ? frameIndex + 1 : 0} / {frameCount}
                 </span>
             </div>
