@@ -5,7 +5,7 @@ import { Input } from "@/ui/shadcn/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/shadcn/select";
 import { Slider } from "@/ui/shadcn/slider";
 import { OptionLabel } from "@/components/4-dialogs/8-3-options/8-option-label";
-import { clampOnionCount, MAX_ONION_COUNT, onionSkinSettings, type OnionRawSource, type OnionSkinPosition } from "./0-onion-skin-settings";
+import { clampOnionCount, MAX_ONION_COUNT, onionSkinSettings, type OnionRawSource, type OnionSkinPosition } from "./8-onion-skin-settings";
 
 export function BackwardCountRow() {
     const { backwardCount, backwardAll } = useSnapshot(onionSkinSettings);
