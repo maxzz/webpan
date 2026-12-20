@@ -33,11 +33,13 @@ export function paintOnionSkinPreview(
     if (!ctx) {
         return;
     }
+    
     ctx.clearRect(0, 0, node.width, node.height);
 
-    const paintSkins = () => {
+    function paintSkins(ctx: CanvasRenderingContext2D) {
         const skinComposited = current.composited || settings.rawSource === 'composited';
         const currentOrigin = viewOrigin(current.frame, current.composited);
+        
         for (const layer of layers) {
             const frame = frames[layer.index];
             if (!frame || frame.fallbackUrl) {
@@ -47,20 +49,22 @@ export function paintOnionSkinPreview(
             if (!skinView.source || skinView.width <= 0 || skinView.height <= 0) {
                 continue;
             }
+
             const origin = viewOrigin(frame, skinComposited);
             const dx = Math.round((current.frame.width - frame.width) / 2) + origin.x - currentOrigin.x;
             const dy = Math.round((current.frame.height - frame.height) / 2) + origin.y - currentOrigin.y;
             const color = layer.side === 'past' ? settings.pastColor : settings.futureColor;
+
             drawTinted(ctx, skinView, dx, dy, color, layer.opacity);
         }
-    };
+    }
 
     if (settings.position === 'behind') {
-        paintSkins();
+        paintSkins(ctx);
         ctx.drawImage(view.source, 0, 0);
     } else {
         ctx.drawImage(view.source, 0, 0);
-        paintSkins();
+        paintSkins(ctx);
     }
 }
 
