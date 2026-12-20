@@ -8,7 +8,7 @@ import { idbPutDocument } from "../../../1-store/4-idb";
 import { notice } from "@/ui/local-ui/7-toaster";
 import { onionSkinSettings } from "./8-onion-skin-settings";
 
-// ---------------------------------------------------------------------------
+//---------------------------------------------------------------------------
 // Onion skin mode of the active document, persisted on StoredDocument.onionSkin.
 
 export const activeOnionModeAtom = atom<OnionSkinMode>((get) => {
@@ -44,7 +44,7 @@ export const cycleOnionModeAtom = atom(null, (get, set) => {
     set(setOnionModeAtom, nextOnionSkinMode(get(activeOnionModeAtom)));
 });
 
-// ---------------------------------------------------------------------------
+//---------------------------------------------------------------------------
 
 /** Skins to show around the current frame right now: none while playing or when unavailable. */
 export function useOnionSkinLayers(): OnionLayer[] {

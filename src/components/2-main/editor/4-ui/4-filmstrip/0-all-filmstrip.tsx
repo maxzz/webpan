@@ -7,7 +7,7 @@ import { type RuntimeFrame } from "../../0-model/0-types";
 import { activeSequenceAtom } from "../../1-store/0-documents-atoms";
 import { activePlaybackAtom, compositedFramesAtom, setFrameIndexAtom } from "../../1-store/1-player-atoms";
 import { paintFrameThumbnail } from "../../3-decode/2-frame-thumbs";
-import { useOnionSkinLayers } from "../2-preview/4-onion-skin/1-onion-skin-atoms";
+import { useOnionSkinLayers } from "../2-preview/4-onion-skin/a-0-onion-skin-atoms";
 
 export function Panel_Filmstrip() {
     const sequence = useAtomValue(activeSequenceAtom);

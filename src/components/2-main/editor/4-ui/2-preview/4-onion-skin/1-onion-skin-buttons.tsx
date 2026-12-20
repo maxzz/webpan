@@ -1,7 +1,7 @@
 import { useAtomValue, useSetAtom } from "jotai";
 import { Button } from "@/ui/shadcn/button";
 import { type OnionSkinMode } from "../../../0-model/0-types";
-import { activeOnionModeAtom, onionSkinAvailableAtom, toggleOnionModeAtom } from "./1-onion-skin-atoms";
+import { activeOnionModeAtom, onionSkinAvailableAtom, toggleOnionModeAtom } from "./a-0-onion-skin-atoms";
 
 type OnionButtonMode = Exclude<OnionSkinMode, 'off'>;
 

@@ -7,7 +7,7 @@ import { Slider } from "@/ui/shadcn/slider";
 import { cn } from "@/utils/classnames";
 import { activeDocumentAtom, activeSequenceAtom } from "../../1-store/0-documents-atoms";
 import { activePlaybackAtom, setFrameIndexAtom, setSpeedAtom, stepFrameAtom, toggleLoopAtom, togglePlayAtom } from "../../1-store/1-player-atoms";
-import { OnionSkinButtons } from "../2-preview/4-onion-skin/3-onion-skin-buttons";
+import { OnionSkinButtons } from "../2-preview/4-onion-skin/1-onion-skin-buttons";
 
 export function Panel_Navigation() {
     const sequence = useAtomValue(activeSequenceAtom);

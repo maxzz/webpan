@@ -1,11 +1,12 @@
 import { atom, getDefaultStore } from "jotai";
 import { isOutsideEditorFocus } from "../3-guides/5-guides-shortcuts";
-import { cycleOnionModeAtom, onionSkinAvailableAtom } from "./1-onion-skin-atoms";
+import { cycleOnionModeAtom, onionSkinAvailableAtom } from "./a-0-onion-skin-atoms";
 
 // O cycles the active document's onion skin mode. Subscribe once from the
 // Editor root (like guidesShortcutsAtom): subscribing mounts the listener.
 
 export const onionSkinShortcutsAtom = atom(0);
+
 onionSkinShortcutsAtom.onMount = () => {
     const store = getDefaultStore();
     const controller = new AbortController();
