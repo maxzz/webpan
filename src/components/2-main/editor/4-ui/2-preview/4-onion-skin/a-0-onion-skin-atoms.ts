@@ -6,7 +6,7 @@ import { activeDocumentAtom, activeSequenceAtom, documentsAtom } from "../../../
 import { activePlaybackAtom } from "../../../1-store/1-player-atoms";
 import { idbPutDocument } from "../../../1-store/4-idb";
 import { notice } from "@/ui/local-ui/7-toaster";
-import { onionSkinSettings } from "./8-onion-skin-settings";
+import { onionSkinSettings } from "./8-onion-skin-local-storage";
 
 //---------------------------------------------------------------------------
 // Onion skin mode of the active document, persisted on StoredDocument.onionSkin.

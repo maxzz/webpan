@@ -1,7 +1,7 @@
 import { type RuntimeFrame } from "../../../0-model/0-types";
 import { type OnionLayer } from "../../../0-model/6-onion-skin";
 import { frameView, type FrameView } from "../../../3-decode/2-frame-thumbs";
-import { type OnionSkinSettings } from "./8-onion-skin-settings";
+import { type OnionSkinSettings } from "./8-onion-skin-local-storage";
 
 /** How strongly a skin is recoloured towards its tint; below 1 so the skin's own detail stays readable. */
 const TINT_STRENGTH = 0.6;
@@ -9,10 +9,10 @@ const TINT_STRENGTH = 0.6;
 let scratch: HTMLCanvasElement | null = null;
 
 /**
- * Paint the current frame view into the preview canvas, with onion skins in
- * front of or behind it. Skins are centred on the current frame's logical size
- * and, in the raw-patch view, shifted by the GIF patch offsets so they line up
- * with what stepping through the frames shows.
+ * Paint the current frame view into the preview canvas, with onion skins
+ * behind it by default so the current frame stays on top. Skins are centred
+ * on the current frame's logical size and, in the raw-patch view, shifted by
+ * the GIF patch offsets so they line up with what stepping through the frames shows.
  */
 export function paintOnionSkinPreview(
     node: HTMLCanvasElement,

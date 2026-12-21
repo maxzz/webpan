@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { useAtomValue, useSetAtom } from "jotai";
 import { Button } from "@/ui/shadcn/button";
 import { type OnionSkinMode } from "../../../0-model/0-types";
@@ -29,7 +30,7 @@ export function OnionSkinButtons() {
                             aria-pressed={active}
                             key={buttonMode}
                         >
-                            <OnionIcon mode={buttonMode} />
+                            <OnionIcon mode={buttonMode} active={active} />
                         </Button>
                     );
                 }
@@ -46,33 +47,64 @@ const BUTTONS: { mode: OnionButtonMode; title: string; }[] = [
 
 //---------------------------------------------------------------------------
 
-/** Solid card for the current frame with faded cards trailing on the onion side(s). */
-function OnionIcon({ mode }: { mode: OnionButtonMode; }) {
+type FrameRect = { x: number; y: number; w: number; h: number; rx: number; };
+
+const CENTER: Record<OnionButtonMode, FrameRect> = {
+    backward: { x: 12.25, y: 6, w: 9.5, h: 12, rx: 0.85 },
+    both:     { x: 7.25,  y: 6, w: 9.5, h: 12, rx: 0.85 },
+    forward:  { x: 2.25,  y: 6, w: 9.5, h: 12, rx: 0.85 },
+};
+
+const SIDE_FRAMES: Record<OnionButtonMode, FrameRect[]> = {
+    backward: [
+        { x: 1.5,  y: 8.75, w: 6.5, h: 6.5, rx: 0.65 },
+        { x: 5.75, y: 7.25, w: 7.5, h: 9.5, rx: 0.75 },
+    ],
+    both: [
+        { x: 1.75,  y: 7.5, w: 7.25, h: 9, rx: 0.75 },
+        { x: 15,    y: 7.5, w: 7.25, h: 9, rx: 0.75 },
+    ],
+    forward: [
+        { x: 16,    y: 8.75, w: 6.5, h: 6.5, rx: 0.65 },
+        { x: 10.75, y: 7.25, w: 7.5, h: 9.5, rx: 0.75 },
+    ],
+};
+
+/** Outlined current-frame card with shorter outlined skins on the onion side(s). */
+function OnionIcon({ mode, active }: { mode: OnionButtonMode; active: boolean; }) {
+    const clipId = `onion-skin-${useId().replace(/:/g, '')}`;
+    const center = CENTER[mode];
+
     return (
-        <svg viewBox="0 0 24 24" fill="darkslategray" aria-hidden="true">
-            {mode === 'backward' && (
-                <>
-                    <rect x="2" y="7" width="8" height="10" rx="1.5" opacity="0.3" />
-                    <rect x="6" y="6" width="9" height="12" rx="1.5" opacity="0.55" />
-                    <rect x="11" y="5" width="11" height="14" rx="1.5" />
-                </>
-            )}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true">
+            <defs>
+                <clipPath id={clipId}>
+                    <path fillRule="evenodd" d={`M0 0h24v24H0z${roundedRectPath(center)}`} />
+                </clipPath>
+            </defs>
 
-            {mode === 'forward' && (
-                <>
-                    <rect x="14" y="7" width="8" height="10" rx="1.5" opacity="0.3" />
-                    <rect x="9" y="6" width="9" height="12" rx="1.5" opacity="0.55" />
-                    <rect x="2" y="5" width="11" height="14" rx="1.5" />
-                </>
-            )}
+            <g clipPath={`url(#${clipId})`}>
+                {SIDE_FRAMES[mode].map(
+                    (frame) => (
+                        <rect key={`${frame.x}-${frame.y}`} x={frame.x} y={frame.y} width={frame.w} height={frame.h} rx={frame.rx} />
+                    )
+                )}
+            </g>
 
-            {mode === 'both' && (
-                <>
-                    <rect x="1" y="7" width="8" height="10" rx="1.5" opacity="0.4" />
-                    <rect x="15" y="7" width="8" height="10" rx="1.5" opacity="0.4" />
-                    <rect x="6.5" y="5" width="11" height="14" rx="1.5" />
-                </>
-            )}
+            <rect
+                x={center.x}
+                y={center.y}
+                width={center.w}
+                height={center.h}
+                rx={center.rx}
+                fill={active ? 'currentColor' : 'none'}
+                fillOpacity={active ? 0.18 : undefined}
+            />
         </svg>
     );
+}
+
+function roundedRectPath({ x, y, w, h, rx }: FrameRect): string {
+    const r = Math.min(rx, w / 2, h / 2);
+    return `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${-(w - 2 * r)}a${r} ${r} 0 0 1 ${-r} ${-r}v${-(h - 2 * r)}a${r} ${r} 0 0 1 ${r} ${-r}z`;
 }
