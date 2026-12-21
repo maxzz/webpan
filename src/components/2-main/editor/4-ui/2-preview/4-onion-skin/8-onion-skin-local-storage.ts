@@ -34,11 +34,7 @@ export const DEFAULT_ONION_SKIN: OnionSkinSettings = {
     rawSource: "composited",
 };
 
-const HEX_COLOR = /^#[0-9a-f]{6}$/i;
-
-export function clampOnionCount(value: number): number {
-    return Number.isFinite(value) ? Math.min(MAX_ONION_COUNT, Math.max(1, Math.round(value))) : 1;
-}
+//---------------------------------------------------------------------------
 
 function loadSettings(): OnionSkinSettings {
     try {
@@ -67,6 +63,14 @@ function loadSettings(): OnionSkinSettings {
     return { ...DEFAULT_ONION_SKIN };
 }
 
+const HEX_COLOR = /^#[0-9a-f]{6}$/i;
+
+export function clampOnionCount(value: number): number {
+    return Number.isFinite(value) ? Math.min(MAX_ONION_COUNT, Math.max(1, Math.round(value))) : 1;
+}
+
+//---------------------------------------------------------------------------
+
 export const onionSkinSettings = proxy<OnionSkinSettings>(loadSettings());
 
 function saveSettings() {
@@ -79,3 +83,5 @@ function saveSettings() {
 
 saveSettings();
 subscribe(onionSkinSettings, saveSettings);
+
+//---------------------------------------------------------------------------

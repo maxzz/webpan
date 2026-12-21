@@ -1,7 +1,7 @@
 import { type RuntimeFrame } from "../../../0-model/0-types";
 import { type OnionLayer } from "../../../0-model/6-onion-skin";
 import { frameView, type FrameView } from "../../../3-decode/2-frame-thumbs";
-import { type OnionSkinSettings } from "./8-onion-skin-settings";
+import { type OnionSkinSettings } from "./8-onion-skin-local-storage";
 
 /** How strongly a skin is recoloured towards its tint; below 1 so the skin's own detail stays readable. */
 const TINT_STRENGTH = 0.6;
