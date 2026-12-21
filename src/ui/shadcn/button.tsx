@@ -17,7 +17,7 @@ focus-visible:border-ring \
 focus-visible:ring-1 \
 focus-visible:ring-ring/50 \
 \
-active:not-aria-[haspopup]:translate-y-px \
+active:not-aria-[haspopup]:scale-95 \
 disabled:pointer-events-none \
 disabled:opacity-50 \
 \
