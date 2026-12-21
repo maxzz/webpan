@@ -2,7 +2,8 @@ import { proxy, subscribe } from "valtio";
 
 /** App-wide onion skin options. The on/off mode itself is per document (StoredDocument.onionSkin). */
 
-const STORAGE_ID = "webpan__onion-skin__v1.0";
+const STORAGE_ID = "webpan__onion-skin__v1.1";
+const LEGACY_STORAGE_ID = "webpan__onion-skin__v1.0";
 
 export type OnionSkinPosition = "front" | "behind";
 export type OnionRawSource = "composited" | "raw";
@@ -29,7 +30,7 @@ export const DEFAULT_ONION_SKIN: OnionSkinSettings = {
     maxOpacity: 0.5,
     pastColor: "#ff3b30",
     futureColor: "#22c55e",
-    position: "front",
+    position: "behind",
     rawSource: "composited",
 };
 
@@ -42,8 +43,10 @@ export function clampOnionCount(value: number): number {
 function loadSettings(): OnionSkinSettings {
     try {
         const stored = localStorage.getItem(STORAGE_ID);
-        if (stored) {
-            const parsed = JSON.parse(stored) as Partial<OnionSkinSettings>;
+        const legacy = stored ? null : localStorage.getItem(LEGACY_STORAGE_ID);
+        const raw = stored ?? legacy;
+        if (raw) {
+            const parsed = JSON.parse(raw) as Partial<OnionSkinSettings>;
             const d = DEFAULT_ONION_SKIN;
             return {
                 backwardCount: typeof parsed.backwardCount === "number" ? clampOnionCount(parsed.backwardCount) : d.backwardCount,
@@ -53,7 +56,8 @@ function loadSettings(): OnionSkinSettings {
                 maxOpacity: typeof parsed.maxOpacity === "number" && parsed.maxOpacity > 0 && parsed.maxOpacity <= 1 ? parsed.maxOpacity : d.maxOpacity,
                 pastColor: typeof parsed.pastColor === "string" && HEX_COLOR.test(parsed.pastColor) ? parsed.pastColor : d.pastColor,
                 futureColor: typeof parsed.futureColor === "string" && HEX_COLOR.test(parsed.futureColor) ? parsed.futureColor : d.futureColor,
-                position: parsed.position === "front" || parsed.position === "behind" ? parsed.position : d.position,
+                // v1.0 defaulted to skins in front; the current frame now sits on top unless the user picks otherwise later.
+                position: legacy ? d.position : (parsed.position === "front" || parsed.position === "behind" ? parsed.position : d.position),
                 rawSource: parsed.rawSource === "composited" || parsed.rawSource === "raw" ? parsed.rawSource : d.rawSource,
             };
         }
@@ -65,10 +69,13 @@ function loadSettings(): OnionSkinSettings {
 
 export const onionSkinSettings = proxy<OnionSkinSettings>(loadSettings());
 
-subscribe(onionSkinSettings, () => {
+function saveSettings() {
     try {
         localStorage.setItem(STORAGE_ID, JSON.stringify(onionSkinSettings));
     } catch (e) {
         console.error("Failed to save onion skin settings", e);
     }
-});
+}
+
+saveSettings();
+subscribe(onionSkinSettings, saveSettings);

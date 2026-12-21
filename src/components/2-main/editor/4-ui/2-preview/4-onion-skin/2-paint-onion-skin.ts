@@ -9,10 +9,10 @@ const TINT_STRENGTH = 0.6;
 let scratch: HTMLCanvasElement | null = null;
 
 /**
- * Paint the current frame view into the preview canvas, with onion skins in
- * front of or behind it. Skins are centred on the current frame's logical size
- * and, in the raw-patch view, shifted by the GIF patch offsets so they line up
- * with what stepping through the frames shows.
+ * Paint the current frame view into the preview canvas, with onion skins
+ * behind it by default so the current frame stays on top. Skins are centred
+ * on the current frame's logical size and, in the raw-patch view, shifted by
+ * the GIF patch offsets so they line up with what stepping through the frames shows.
  */
 export function paintOnionSkinPreview(
     node: HTMLCanvasElement,

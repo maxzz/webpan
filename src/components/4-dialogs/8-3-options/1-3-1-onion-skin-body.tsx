@@ -131,7 +131,7 @@ export function SkinPositionRow() {
 
     return (
         <div className="flex items-center justify-between gap-4">
-            <OptionLabel htmlFor={id} tip="Draw skins over the current frame, or under it. Composited GIF frames are usually opaque, so skins under them are only visible through transparent areas.">
+            <OptionLabel htmlFor={id} tip="Draw the current frame on top of the skins, or let the skins cover it. Composited GIF frames are usually opaque, so skins behind them are only visible through transparent areas.">
                 Skins position
             </OptionLabel>
             <Select value={position} onValueChange={(value) => { onionSkinSettings.position = value as OnionSkinPosition; }}>
@@ -139,8 +139,8 @@ export function SkinPositionRow() {
                     <SelectValue />
                 </SelectTrigger>
                 <SelectContent position="popper" align="end">
-                    <SelectItem value="front">In front of current frame</SelectItem>
                     <SelectItem value="behind">Behind current frame</SelectItem>
+                    <SelectItem value="front">In front of current frame</SelectItem>
                 </SelectContent>
             </Select>
         </div>
