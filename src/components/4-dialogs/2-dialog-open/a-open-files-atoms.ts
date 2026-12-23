@@ -9,6 +9,7 @@ import { classifyFiles, isAnimatedWebp, matchAtlasImage, matchSeparateFrames, ty
 import { naturalSortNames } from "@/components/2-main/editor/0-model/2-grouping";
 import { parsePixiSheet } from "@/components/2-main/editor/0-model/1-pixi-json";
 import { detectGridCandidates, gridRects, type GridSuggestion, type RgbaRaster } from "@/components/2-main/editor/0-model/3-grid-detect";
+import { preferRememberedLayout, recalledGridLayout, rememberGridLayout, type GridLayout } from "@/components/2-main/editor/0-model/7-grid-layout-memory";
 import { probeAnimatedImage } from "@/components/2-main/editor/3-decode/0-image-decoder";
 import { isGifRef, probeGifBlob } from "@/components/2-main/editor/3-decode/4-gif-decode";
 import { blobToCanvas, imageSizeOfBlob } from "@/components/2-main/editor/3-decode/1-sprite-slice";
@@ -52,8 +53,10 @@ export interface PendingOpen {
     gridCols: number;
     gridRows: number;
     gridSuggestion: GridSuggestion | null;
-    /** All plausible layouts for the single still, best first (one-click alternatives). */
+    /** All plausible layouts for the single still, best first. Remembered layout for this size is first when present. */
     gridCandidates: GridSuggestion[];
+    /** Layout last confirmed for this sheet size, if any. */
+    rememberedLayout: GridLayout | null;
     needsDestination: boolean;
     needsStillsChoice: boolean;
     needsGridConfirm: boolean;
@@ -159,11 +162,18 @@ export async function buildPendingOpen(files: readonly File[], hasOpenDocs: bool
     const needsGridConfirm = prep.stills.length === 1 && prep.animated.length === 0 && prep.parsedJsons.length === 0 && prep.sameSizeGroup.length === 0;
 
     let gridCandidates: GridSuggestion[] = [];
+    let rememberedLayout: GridLayout | null = null;
     if (needsGridConfirm && prep.stills[0]) {
-        const raster = await rasterOf(prep.stills[0].file);
+        const still = prep.stills[0];
+        const size = prep.sizes.get(still.file);
+        if (size && size.w > 0 && size.h > 0) {
+            rememberedLayout = recalledGridLayout(size.w, size.h);
+        }
+        const raster = await rasterOf(still.file);
         if (raster) {
             gridCandidates = detectGridCandidates(raster);
         }
+        gridCandidates = preferRememberedLayout(gridCandidates, rememberedLayout, (layout) => ({ ...layout, score: 1 }));
     }
     const gridSuggestion = gridCandidates[0] ?? null;
 
@@ -188,10 +198,16 @@ export async function buildPendingOpen(files: readonly File[], hasOpenDocs: bool
     }
 
     if (needsGridConfirm) {
+        const size = prep.stills[0] ? prep.sizes.get(prep.stills[0].file) : undefined;
+        const sizeLabel = size && size.w > 0 ? ` ${size.w}×${size.h}` : '';
         const alternatives = gridCandidates.slice(1, 4).map((g) => `${g.cols}×${g.rows}`);
-        summary.push(gridSuggestion
-            ? `Single image — auto-detected grid ${gridSuggestion.cols}×${gridSuggestion.rows}${alternatives.length ? ` (also ${alternatives.join(', ')})` : ''}`
-            : 'Single image — no grid auto-detected');
+        if (rememberedLayout) {
+            summary.push(`Single image${sizeLabel} — last used grid ${rememberedLayout.cols}×${rememberedLayout.rows}${alternatives.length ? ` (also ${alternatives.join(', ')})` : ''}`);
+        } else {
+            summary.push(gridSuggestion
+                ? `Single image${sizeLabel} — auto-detected grid ${gridSuggestion.cols}×${gridSuggestion.rows}${alternatives.length ? ` (also ${alternatives.join(', ')})` : ''}`
+                : `Single image${sizeLabel} — no grid auto-detected`);
+        }
     }
 
     if (prep.stills.length > (needsStillsChoice ? prep.sameSizeGroup.length : 0) && !needsGridConfirm && !jsonConsumesStills) {
@@ -217,6 +233,7 @@ export async function buildPendingOpen(files: readonly File[], hasOpenDocs: bool
         gridRows: gridSuggestion?.rows ?? 2,
         gridSuggestion,
         gridCandidates,
+        rememberedLayout,
         needsDestination: hasOpenDocs,
         needsStillsChoice,
         needsGridConfirm,
@@ -384,6 +401,7 @@ async function buildDocuments(pending: PendingOpen): Promise<DocDraft[]> {
         const draft = newDraft(item.name, 'sprite-grid', 'B');
         draft.stored.gridCols = cols;
         draft.stored.gridRows = rows;
+        rememberGridLayout(size.w, size.h, cols, rows);
         const key = registerBlob(draft, item.file);
         const base = item.name.replace(/\.[^.]*$/, '');
         draft.stored.rawFrames = gridRects(size.w, size.h, cols, rows).map((rect, i) => ({

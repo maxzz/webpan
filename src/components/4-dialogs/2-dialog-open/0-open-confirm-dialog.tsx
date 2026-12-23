@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/ui/shadcn/input";
 import { Label } from "@/ui/shadcn/label";
 import { RadioGroup, RadioGroupItem } from "@/ui/shadcn/radio-group";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/shadcn/select";
 import { type GroupingMode } from "@/components/2-main/editor/0-model/0-types";
 import { cancelOpenAtom, confirmOpenAtom, pendingOpenAtom, updatePendingOpenAtom, type StillsInterpretation } from "./a-open-files-atoms";
 
@@ -99,57 +100,84 @@ function GridConfirm() {
             </Label>
 
             {pending.useGrid && (
-                <div className="flex items-center gap-2">
-                    <Label className="font-normal gap-1.5">
-                        Cols
-                        <Input
-                            className="h-7 w-12"
-                            type="number"
-                            min={1}
-                            disabled={!pending.useGrid}
-                            value={pending.gridCols}
-                            onChange={(e) => update({ gridCols: Number(e.target.value) })}
-                        />
-                    </Label>
-                    <Label className="font-normal gap-1.5">
-                        Rows
-                        <Input
-                            className="h-7 w-12"
-                            type="number"
-                            min={1}
-                            disabled={!pending.useGrid}
-                            value={pending.gridRows}
-                            onChange={(e) => update({ gridRows: Number(e.target.value) })}
-                        />
-                    </Label>
-                </div>
-            )}
-
-            {pending.gridCandidates.length > 0 && (
-                <div className="flex flex-col gap-1.5">
-                    <span className="text-xs text-muted-foreground">
-                        {pending.gridCandidates.length > 1 ? 'Possible layouts (pick one):' : 'Detected layout:'}
-                    </span>
-                    <div className="flex flex-wrap gap-1">
-                        {pending.gridCandidates.map((g, i) => {
-                            const selected = pending.gridCols === g.cols && pending.gridRows === g.rows;
-                            return (
-                                <Button
-                                    key={`${g.cols}x${g.rows}`}
-                                    size="sm"
-                                    variant={selected ? 'default' : 'outline'}
-                                    className="h-6 px-2 text-xs tabular-nums"
-                                    title={`Score ${g.score.toFixed(3)}${i === 0 ? ' (best match)' : ''}`}
-                                    onClick={() => update({ useGrid: true, gridCols: g.cols, gridRows: g.rows })}
-                                >
-                                    {g.cols}×{g.rows}{i === 0 ? ' ★' : ''}
-                                </Button>
-                            );
-                        })}
+                <>
+                    <GridLayoutSelect />
+                    <div className="flex items-center gap-2">
+                        <Label className="font-normal gap-1.5">
+                            Cols
+                            <Input
+                                className="h-7 w-12"
+                                type="number"
+                                min={1}
+                                disabled={!pending.useGrid}
+                                value={pending.gridCols}
+                                onChange={(e) => update({ gridCols: Number(e.target.value) })}
+                            />
+                        </Label>
+                        <Label className="font-normal gap-1.5">
+                            Rows
+                            <Input
+                                className="h-7 w-12"
+                                type="number"
+                                min={1}
+                                disabled={!pending.useGrid}
+                                value={pending.gridRows}
+                                onChange={(e) => update({ gridRows: Number(e.target.value) })}
+                            />
+                        </Label>
                     </div>
-                </div>
+                </>
             )}
         </fieldset>
+    );
+}
+
+function layoutValue(cols: number, rows: number): string {
+    return `${cols}x${rows}`;
+}
+
+/** Candidate layouts as a shadcn Select. A custom cols/rows pair is listed when it is not among the candidates. */
+function GridLayoutSelect() {
+    const pending = useAtomValue(pendingOpenAtom);
+    const update = useSetAtom(updatePendingOpenAtom);
+    if (!pending?.needsGridConfirm) {
+        return null;
+    }
+
+    const current = layoutValue(pending.gridCols, pending.gridRows);
+    const options = [...pending.gridCandidates];
+    if (!options.some((g) => layoutValue(g.cols, g.rows) === current) && pending.gridCols >= 1 && pending.gridRows >= 1) {
+        options.unshift({ cols: pending.gridCols, rows: pending.gridRows, score: 0 });
+    }
+    if (options.length === 0) {
+        return null;
+    }
+
+    return (
+        <Select
+            value={current}
+            onValueChange={(value) => {
+                const [cols, rows] = value.split('x').map(Number);
+                if (cols && rows) {
+                    update({ useGrid: true, gridCols: cols, gridRows: rows });
+                }
+            }}
+        >
+            <SelectTrigger size="sm" className="min-w-28" aria-label="Sprite sheet layout">
+                <SelectValue />
+            </SelectTrigger>
+            <SelectContent position="popper" align="start">
+                {options.map((g) => {
+                    const remembered = pending.rememberedLayout?.cols === g.cols && pending.rememberedLayout?.rows === g.rows;
+                    const detected = !remembered && pending.gridSuggestion?.cols === g.cols && pending.gridSuggestion?.rows === g.rows && !pending.rememberedLayout;
+                    return (
+                        <SelectItem key={layoutValue(g.cols, g.rows)} value={layoutValue(g.cols, g.rows)}>
+                            {g.cols}×{g.rows}{remembered ? ' · last used' : detected ? ' · detected' : ''}
+                        </SelectItem>
+                    );
+                })}
+            </SelectContent>
+        </Select>
     );
 }
 
