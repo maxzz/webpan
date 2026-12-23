@@ -1,20 +1,20 @@
-import { directoryOpen, fileOpen, fileSave, supported, type FileWithDirectoryAndFileHandle, type FileWithHandle } from "browser-fs-access";
-import { idbGetFsMeta, idbPutFsMeta, type FsMetaKey } from "./4-idb";
-
 // File System Access helpers built on browser-fs-access.
 // Dialogs and drag-and-drop keep real file names and FileSystemHandles so the
 // same names can be reused when saving, and so granted access can be restored
 // from IndexedDB after a restart.
 
+import { directoryOpen, fileOpen, fileSave, supported, type FileWithDirectoryAndFileHandle, type FileWithHandle } from "browser-fs-access";
+import { idbGetFsMeta, idbPutFsMeta, type FsMetaKey } from "./4-idb";
+
 export const FS_OPEN_EXTENSIONS = ['.gif', '.webp', '.png', '.jpg', '.jpeg', '.avif', '.bmp', '.json'] as const;
-export const FS_OPEN_MIME_TYPES = [
-    'image/gif', 'image/webp', 'image/png', 'image/jpeg', 'image/avif', 'image/bmp', 'application/json',
-] as const;
+export const FS_OPEN_MIME_TYPES = ['image/gif', 'image/webp', 'image/png', 'image/jpeg', 'image/avif', 'image/bmp', 'application/json'] as const;
 
 const PICKER_ID_FILES = 'webpan-files';
 const PICKER_ID_FOLDER = 'webpan-folder';
 const PICKER_ID_SAVE_PNG = 'webpan-save-png';
 const PICKER_ID_SAVE_ZIP = 'webpan-save-zip';
+
+//---------------------------------------------------------------------------
 
 export type AccessibleFile = FileWithDirectoryAndFileHandle;
 
@@ -37,6 +37,8 @@ interface FileSystemFileEntryLike extends FileSystemEntryLike {
 interface FileSystemDirectoryEntryLike extends FileSystemEntryLike {
     createReader(): { readEntries(success: (entries: FileSystemEntryLike[]) => void, error?: (err: DOMException) => void): void; };
 }
+
+//---------------------------------------------------------------------------
 
 let lastDirectoryHandle: FileSystemDirectoryHandle | null = null;
 let lastPngSaveHandle: FileSystemFileHandle | null = null;
@@ -95,6 +97,8 @@ export async function loadPersistedFsMeta(): Promise<void> {
     }
 }
 
+//---------------------------------------------------------------------------
+
 export async function rememberDirectoryHandle(handle: FileSystemDirectoryHandle | null | undefined): Promise<void> {
     if (!handle) {
         return;
@@ -114,6 +118,8 @@ async function rememberSaveHandle(key: FsMetaKey, handle: FileSystemFileHandle |
     }
     await idbPutFsMeta(key, handle).catch(() => undefined);
 }
+
+//---------------------------------------------------------------------------
 
 export async function queryHandlePermission(handle: FileSystemHandle, mode: 'read' | 'readwrite' = 'read'): Promise<PermissionState | 'unknown'> {
     if (typeof handle.queryPermission !== 'function') {
@@ -141,6 +147,8 @@ export async function ensureHandlePermission(handle: FileSystemHandle, mode: 're
         return false;
     }
 }
+
+//---------------------------------------------------------------------------
 
 export async function readFileFromHandle(handle: FileSystemFileHandle, directoryHandle?: FileSystemDirectoryHandle): Promise<AccessibleFile | null> {
     if ((await queryHandlePermission(handle, 'read')) === 'prompt') {
@@ -184,17 +192,24 @@ function isDirectoryHandle(value: unknown): value is FileSystemDirectoryHandle {
     return !!value && typeof value === 'object' && (value as FileSystemHandle).kind === 'directory';
 }
 
+//---------------------------------------------------------------------------
+
 /** Open one or more files through browser-fs-access (native picker, with a legacy fallback). */
 export async function openFilesWithPicker(): Promise<AccessibleFile[]> {
     void loadPersistedFsMeta();
-    const files = asFileList(await withOptionalStartIn(pickerStartIn(), (startIn) => fileOpen({
-        description: 'Animations, images, and Pixi JSON',
-        mimeTypes: [...FS_OPEN_MIME_TYPES],
-        extensions: [...FS_OPEN_EXTENSIONS],
-        multiple: true,
-        id: PICKER_ID_FILES,
-        startIn,
-    })));
+
+    const files = asFileList(await withOptionalStartIn(
+        pickerStartIn(),
+        (startIn) => fileOpen({
+            description: 'Animations, images, and Pixi JSON',
+            mimeTypes: [...FS_OPEN_MIME_TYPES],
+            extensions: [...FS_OPEN_EXTENSIONS],
+            multiple: true,
+            id: PICKER_ID_FILES,
+            startIn,
+        })
+    ));
+
     const directory = files.map(getDirectoryHandle).find(Boolean);
     await rememberDirectoryHandle(directory);
     return files;
@@ -203,13 +218,16 @@ export async function openFilesWithPicker(): Promise<AccessibleFile[]> {
 /** Open a folder through browser-fs-access and return every nested file, with handles attached. */
 export async function openFolderWithPicker(): Promise<AccessibleFile[]> {
     void loadPersistedFsMeta();
-    const opened = await withOptionalStartIn(pickerStartIn(), (startIn) => directoryOpen({
-        recursive: true,
-        mode: 'read',
-        id: PICKER_ID_FOLDER,
-        startIn,
-        skipDirectory: skipHiddenDirectory,
-    }));
+    const opened = await withOptionalStartIn(
+        pickerStartIn(),
+        (startIn) => directoryOpen({
+            recursive: true,
+            mode: 'read',
+            id: PICKER_ID_FOLDER,
+            startIn,
+            skipDirectory: skipHiddenDirectory,
+        })
+    );
 
     if (opened.length === 1 && isDirectoryHandle(opened[0])) {
         await rememberDirectoryHandle(opened[0]);
@@ -221,6 +239,8 @@ export async function openFolderWithPicker(): Promise<AccessibleFile[]> {
     await rememberDirectoryHandle(directory);
     return files;
 }
+
+//---------------------------------------------------------------------------
 
 /**
  * Collect dropped files during the drop event.
@@ -279,6 +299,8 @@ export async function collectDroppedFiles(dataTransfer: DataTransfer): Promise<C
     return { files, directories };
 }
 
+//---------------------------------------------------------------------------
+
 async function fileFromHandle(handle: FileSystemFileHandle, directoryHandle?: FileSystemDirectoryHandle, relativePath?: string): Promise<AccessibleFile> {
     const file = attachFileHandles(await handle.getFile(), handle, directoryHandle);
     if (relativePath) {
@@ -291,7 +313,8 @@ async function collectFilesFromDirectoryHandle(directory: FileSystemDirectoryHan
     for await (const entry of directory.values()) {
         if (entry.kind === 'file') {
             files.push(await fileFromHandle(entry, directory, `${path}/${entry.name}`));
-        } else if (entry.kind === 'directory' && !skipHiddenDirectory(entry)) {
+        }
+        else if (entry.kind === 'directory' && !skipHiddenDirectory(entry)) {
             await collectFilesFromDirectoryHandle(entry, files, `${path}/${entry.name}`);
         }
     }
@@ -315,28 +338,34 @@ async function collectFilesFromEntry(entry: FileSystemEntryLike, files: Accessib
     }
 }
 
+//---------------------------------------------------------------------------
+
 function readFileEntry(entry: FileSystemFileEntryLike): Promise<File | null> {
-    return new Promise((resolve, reject) => {
-        entry.file((file) => resolve(file), (err) => reject(err));
-    });
+    return new Promise(
+        (resolve, reject) => {
+            entry.file((file) => resolve(file), (err) => reject(err));
+        }
+    );
 }
 
 function readDirectoryEntries(entry: FileSystemDirectoryEntryLike): Promise<FileSystemEntryLike[]> {
     const reader = entry.createReader();
     const all: FileSystemEntryLike[] = [];
-    return new Promise((resolve, reject) => {
-        const readBatch = () => {
-            reader.readEntries((batch) => {
-                if (batch.length === 0) {
-                    resolve(all);
-                    return;
-                }
-                all.push(...batch);
-                readBatch();
-            }, reject);
-        };
-        readBatch();
-    });
+    return new Promise(
+        (resolve, reject) => {
+            const readBatch = () => {
+                reader.readEntries((batch) => {
+                    if (batch.length === 0) {
+                        resolve(all);
+                        return;
+                    }
+                    all.push(...batch);
+                    readBatch();
+                }, reject);
+            };
+            readBatch();
+        }
+    );
 }
 
 function defineRelativePath(file: File, relativePath: string): void {
@@ -351,6 +380,8 @@ function defineRelativePath(file: File, relativePath: string): void {
     }
 }
 
+//---------------------------------------------------------------------------
+
 export interface SaveBlobOptions {
     blob: Blob | Promise<Blob>;
     fileName: string;
@@ -364,14 +395,17 @@ export interface SaveBlobOptions {
 export async function saveBlobWithPicker(options: SaveBlobOptions): Promise<boolean> {
     void loadPersistedFsMeta();
     const remembered = (options.kind === 'png' ? lastPngSaveHandle : lastZipSaveHandle) ?? lastDirectoryHandle ?? undefined;
-    const handle = await withOptionalStartIn(remembered, (startIn) => fileSave(options.blob, {
-        fileName: options.fileName,
-        description: options.description,
-        mimeTypes: [options.mimeType],
-        extensions: options.extensions,
-        id: options.kind === 'png' ? PICKER_ID_SAVE_PNG : PICKER_ID_SAVE_ZIP,
-        startIn,
-    }));
+    const handle = await withOptionalStartIn(
+        remembered,
+        (startIn) => fileSave(options.blob, {
+            fileName: options.fileName,
+            description: options.description,
+            mimeTypes: [options.mimeType],
+            extensions: options.extensions,
+            id: options.kind === 'png' ? PICKER_ID_SAVE_PNG : PICKER_ID_SAVE_ZIP,
+            startIn,
+        })
+    );
     if (handle) {
         await rememberSaveHandle(options.kind === 'png' ? 'save-png' : 'save-zip', handle);
     }

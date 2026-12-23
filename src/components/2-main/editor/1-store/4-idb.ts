@@ -1,5 +1,3 @@
-import { type StoredDocument } from "../0-model/0-types";
-
 // Tiny promise wrapper over IndexedDB. Stores:
 // - "documents": StoredDocument descriptors (keyPath "id")
 // - "blobs":     { key, blob } original file Blobs (keyPath "key")
@@ -7,6 +5,10 @@ import { type StoredDocument } from "../0-model/0-types";
 // - "fs-meta":   remembered directory / save handles so access survives restart
 // Documents are restored on reload by re-decoding Blobs, preferring a live
 // handle read when the browser still grants permission.
+
+import { type StoredDocument } from "../0-model/0-types";
+
+//---------------------------------------------------------------------------
 
 const DB_NAME = 'webpan-editor';
 const DB_VERSION = 2;
@@ -34,6 +36,8 @@ interface FsMetaEntry {
 }
 
 let dbPromise: Promise<IDBDatabase> | null = null;
+
+//---------------------------------------------------------------------------
 
 function openDb(): Promise<IDBDatabase> {
     if (!dbPromise) {
@@ -77,6 +81,8 @@ function transactionDone(tx: IDBTransaction): Promise<void> {
     });
 }
 
+//---------------------------------------------------------------------------
+
 export async function idbPutDocument(stored: StoredDocument): Promise<void> {
     const db = await openDb();
     await requestToPromise(db.transaction(META_STORE, 'readwrite').objectStore(META_STORE).put(structuredClone(stored)));
@@ -87,9 +93,11 @@ export async function idbPutBlobs(entries: Iterable<readonly [string, Blob]>): P
     if (list.length === 0) {
         return;
     }
+
     const db = await openDb();
     const tx = db.transaction(BLOBS_STORE, 'readwrite');
     const store = tx.objectStore(BLOBS_STORE);
+
     for (const [key, blob] of list) {
         store.put({ key, blob } satisfies StoredBlobEntry);
     }
@@ -101,20 +109,18 @@ export async function idbPutHandles(entries: Iterable<StoredHandleEntry>): Promi
     if (list.length === 0) {
         return;
     }
+
     const db = await openDb();
     const tx = db.transaction(HANDLES_STORE, 'readwrite');
     const store = tx.objectStore(HANDLES_STORE);
+
     for (const entry of list) {
         store.put(entry);
     }
     await transactionDone(tx);
 }
 
-export async function idbSaveDocument(
-    stored: StoredDocument,
-    blobs: Iterable<readonly [string, Blob]>,
-    handles: Iterable<StoredHandleEntry> = [],
-): Promise<void> {
+export async function idbSaveDocument(stored: StoredDocument, blobs: Iterable<readonly [string, Blob]>, handles: Iterable<StoredHandleEntry> = []): Promise<void> {
     await idbPutBlobs(blobs);
     await idbPutHandles(handles);
     await idbPutDocument(stored);
@@ -127,6 +133,7 @@ export async function idbDeleteDocument(stored: StoredDocument): Promise<void> {
     tx.objectStore(META_STORE).delete(stored.id);
     const blobs = tx.objectStore(BLOBS_STORE);
     const handles = db.objectStoreNames.contains(HANDLES_STORE) ? tx.objectStore(HANDLES_STORE) : null;
+
     for (const ref of stored.blobs) {
         blobs.delete(ref.key);
         handles?.delete(ref.key);
@@ -134,21 +141,26 @@ export async function idbDeleteDocument(stored: StoredDocument): Promise<void> {
     await transactionDone(tx);
 }
 
-export async function idbLoadAll(): Promise<{ documents: StoredDocument[]; blobs: Map<string, Blob>; handles: Map<string, StoredHandleEntry> }> {
+//---------------------------------------------------------------------------
+
+export async function idbLoadAll(): Promise<{ documents: StoredDocument[]; blobs: Map<string, Blob>; handles: Map<string, StoredHandleEntry>; }> {
     const db = await openDb();
     const documents = await requestToPromise(db.transaction(META_STORE, 'readonly').objectStore(META_STORE).getAll()) as StoredDocument[];
     const entries = await requestToPromise(db.transaction(BLOBS_STORE, 'readonly').objectStore(BLOBS_STORE).getAll()) as StoredBlobEntry[];
     const handleEntries = db.objectStoreNames.contains(HANDLES_STORE)
         ? await requestToPromise(db.transaction(HANDLES_STORE, 'readonly').objectStore(HANDLES_STORE).getAll()) as StoredHandleEntry[]
         : [];
+
     const blobs = new Map<string, Blob>();
     for (const entry of entries) {
         blobs.set(entry.key, entry.blob);
     }
+
     const handles = new Map<string, StoredHandleEntry>();
     for (const entry of handleEntries) {
         handles.set(entry.key, entry);
     }
+
     documents.sort((a, b) => a.order - b.order || a.createdAt - b.createdAt);
     return { documents, blobs, handles };
 }
@@ -158,6 +170,7 @@ export async function idbGetFsMeta(key: FsMetaKey): Promise<FileSystemHandle | n
     if (!db.objectStoreNames.contains(FS_META_STORE)) {
         return null;
     }
+
     const entry = await requestToPromise(db.transaction(FS_META_STORE, 'readonly').objectStore(FS_META_STORE).get(key)) as FsMetaEntry | undefined;
     return entry?.handle ?? null;
 }
