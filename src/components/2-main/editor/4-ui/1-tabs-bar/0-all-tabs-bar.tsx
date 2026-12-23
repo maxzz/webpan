@@ -1,42 +1,42 @@
-import { useRef } from "react";
 import { useAtomValue, useSetAtom } from "jotai";
-import { FolderOpen, X } from "lucide-react";
+import { Folder, FolderOpen, X } from "lucide-react";
 import { Button } from "@/ui/shadcn/button";
 import { classNames } from "@/utils";
 import { activeDocumentIdAtom, closeDocumentAtom, documentsAtom, setActiveDocumentAtom } from "../../1-store/0-documents-atoms";
 import { discardPlayback } from "../../1-store/1-player-atoms";
-import { doSetFilesFromPickerAtom } from "@/components/4-dialogs/2-dialog-open/a-open-files-atoms";
+import { doSetFilesFromPickerAtom, doSetFolderFromPickerAtom } from "@/components/4-dialogs/2-dialog-open/a-open-files-atoms";
 
-/** Hidden file input + button that feeds the shared open pipeline. */
-export function OpenFileButton({ label = "Open", size = "sm", variant = "outline" }: { label?: string; size?: "sm" | "default" | "lg"; variant?: "outline" | "default" | "secondary" | "ghost"; }) {
-    const inputRef = useRef<HTMLInputElement>(null);
+type OpenButtonProps = { label?: string; size?: "sm" | "default" | "lg"; variant?: "outline" | "default" | "secondary" | "ghost"; };
+
+/** File-picker button that feeds the shared open pipeline through browser-fs-access. */
+export function OpenFileButton({ label = "Open", size = "sm", variant = "outline" }: OpenButtonProps) {
     const openFiles = useSetAtom(doSetFilesFromPickerAtom);
 
     return (
-        <>
-            <input
-                ref={inputRef}
-                type="file"
-                multiple
-                className="hidden"
-                accept=".gif,.webp,.png,.jpg,.jpeg,.avif,.bmp,.json,image/gif,image/webp,image/png,image/jpeg,image/avif,image/bmp,application/json"
-                onChange={(e) => {
-                    const files = e.target.files ? Array.from(e.target.files) : [];
-                    e.target.value = '';
-                    if (files.length > 0) {
-                        void openFiles(files);
-                    }
-                }}
-            />
-            <Button
-                variant={variant}
-                size={size === "lg" ? "lg" : size === "default" ? "default" : "sm"}
-                onClick={() => inputRef.current?.click()}
-            >
-                <FolderOpen />
-                {label}
-            </Button>
-        </>
+        <Button
+            variant={variant}
+            size={size === "lg" ? "lg" : size === "default" ? "default" : "sm"}
+            onClick={() => void openFiles()}
+        >
+            <FolderOpen />
+            {label}
+        </Button>
+    );
+}
+
+/** Folder-picker button that opens every nested file through browser-fs-access. */
+export function OpenFolderButton({ label = "Open folder", size = "sm", variant = "outline" }: OpenButtonProps) {
+    const openFolder = useSetAtom(doSetFolderFromPickerAtom);
+
+    return (
+        <Button
+            variant={variant}
+            size={size === "lg" ? "lg" : size === "default" ? "default" : "sm"}
+            onClick={() => void openFolder()}
+        >
+            <Folder />
+            {label}
+        </Button>
     );
 }
 
@@ -80,8 +80,9 @@ export function TabsBar() {
                     </div>
                 );
             })}
-            <div className="shrink-0 ml-1" title="Open more files">
+            <div className="shrink-0 ml-1 flex items-center" title="Open more files">
                 <OpenFileButton label="" size="sm" variant="ghost" />
+                <OpenFolderButton label="" size="sm" variant="ghost" />
             </div>
         </div>
     );

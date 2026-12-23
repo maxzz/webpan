@@ -16,8 +16,9 @@ import { blobToCanvas, imageSizeOfBlob } from "@/components/2-main/editor/3-deco
 import { buildRuntimeDocument } from "@/components/2-main/editor/3-decode/3-build-document";
 import { addDocumentsAtom, documentsAtom, activeDocumentIdAtom } from "@/components/2-main/editor/1-store/0-documents-atoms";
 import { ensurePlaybackForDocument } from "@/components/2-main/editor/1-store/1-player-atoms";
-import { idbSaveDocument } from "@/components/2-main/editor/1-store/4-idb";
+import { idbSaveDocument, type StoredHandleEntry } from "@/components/2-main/editor/1-store/4-idb";
 import { type AddDocumentsDestination } from "@/components/2-main/editor/1-store/0-documents-atoms";
+import { collectDroppedFiles, getDirectoryHandle, getFileHandle, isAbortError, openFilesWithPicker, openFolderWithPicker } from "@/components/2-main/editor/1-store/6-fs-access";
 
 // ---------------------------------------------------------------------------
 // Open pipeline: files -> classify/pair -> (pendingOpen dialog) -> documents.
@@ -252,6 +253,7 @@ function pendingNeedsDialog(pending: PendingOpen): boolean {
 interface DocDraft {
     stored: StoredDocument;
     blobs: Map<string, Blob>;
+    handles: StoredHandleEntry[];
     blobCounter: number;
 }
 
@@ -265,6 +267,7 @@ function newDraft(title: string, kind: DocumentKind, groupingMode: GroupingMode)
             blobs: [], rawFrames: [], fallback: false,
         },
         blobs: new Map(),
+        handles: [],
         blobCounter: 0,
     };
 }
@@ -273,6 +276,10 @@ function registerBlob(draft: DocDraft, file: File): string {
     const key = `${draft.stored.id}-b${draft.blobCounter++}`;
     draft.blobs.set(key, file);
     draft.stored.blobs.push({ key, name: file.name, type: file.type || 'application/octet-stream' });
+    const handle = getFileHandle(file);
+    if (handle) {
+        draft.handles.push({ key, handle, directoryHandle: getDirectoryHandle(file) });
+    }
     return key;
 }
 
@@ -512,7 +519,7 @@ async function executeOpen(get: Getter, set: Setter, pending: PendingOpen): Prom
     const docs = [];
     for (const draft of drafts) {
         const runtime = await buildRuntimeDocument(draft.stored, draft.blobs);
-        await idbSaveDocument(runtime.stored, draft.blobs).catch(() => {
+        await idbSaveDocument(runtime.stored, draft.blobs, draft.handles).catch(() => {
             notice.error(`Opened "${runtime.title}" but failed to persist it in IndexedDB (tabs will not survive a reload).`);
         });
         ensurePlaybackForDocument(runtime);
@@ -530,30 +537,46 @@ async function executeOpen(get: Getter, set: Setter, pending: PendingOpen): Prom
 
 export const doSetFilesFromPickerAtom = atom(
     null,
-    async (_get, set, files: readonly File[]) => {
-        await set(doSetFilesFromOpenAtom, files);
+    async (_get, set) => {
+        try {
+            const files = await openFilesWithPicker();
+            if (files.length > 0) {
+                await set(doSetFilesFromOpenAtom, files);
+            }
+        } catch (e) {
+            if (isAbortError(e)) {
+                return;
+            }
+            notice.error(`Failed to open file(s): ${e instanceof Error ? e.message : String(e)}`);
+        }
     }
 );
 
-// Used by DropItDoc only (see 2-dnd/ui-drop-it-doc.tsx). getAsFile() must run
-// synchronously during the drop event, so files are collected before any await.
+export const doSetFolderFromPickerAtom = atom(
+    null,
+    async (_get, set) => {
+        try {
+            const files = await openFolderWithPicker();
+            if (files.length === 0) {
+                notice.warning('The selected folder has no files to open.');
+                return;
+            }
+            await set(doSetFilesFromOpenAtom, files);
+        } catch (e) {
+            if (isAbortError(e)) {
+                return;
+            }
+            notice.error(`Failed to open folder: ${e instanceof Error ? e.message : String(e)}`);
+        }
+    }
+);
+
+// Used by DropItDoc only (see 2-dnd/ui-drop-it-doc.tsx). Handle and File
+// extraction must start during the drop event, before any await.
 export const doSetFilesFrom_Dnd_Atom = atom(
     null,
     async (_get, set, dataTransfer: DataTransfer) => {
-        const files: File[] = [];
-        if (dataTransfer.items) {
-            for (let i = 0; i < dataTransfer.items.length; i++) {
-                const item = dataTransfer.items[i]!;
-                if (item.kind === 'file') {
-                    const file = item.getAsFile();
-                    if (file) {
-                        files.push(file);
-                    }
-                }
-            }
-        } else if (dataTransfer.files) {
-            files.push(...Array.from(dataTransfer.files));
-        }
+        const { files } = await collectDroppedFiles(dataTransfer);
         await set(doSetFilesFromOpenAtom, files);
     }
 );
