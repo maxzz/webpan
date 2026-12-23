@@ -1,4 +1,4 @@
-import { type ComponentProps } from "react";
+import { type ComponentProps } from "react"; // 12.20.2026
 import { type VariantProps, cva } from "class-variance-authority";
 import { cn } from "@/utils/classnames";
 import { Slot } from "radix-ui";

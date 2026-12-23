@@ -1,8 +1,14 @@
-import { type ComponentProps, useMemo } from "react"; // 09.03.2026
+import { type ComponentProps, useMemo } from "react"; // 09.03.2026, 12.20.2026, 20.12.2026
 import { Slider as SliderPrimitive } from "radix-ui";
 import { cn } from "@/utils/classnames";
 
-export function Slider({ className, defaultValue, value, min = 0, max = 100, ...props }: ComponentProps<typeof SliderPrimitive.Root>) {
+type SliderProps = ComponentProps<typeof SliderPrimitive.Root> & {
+    trackClasses?: string;
+    rangeClasses?: string;
+    thumbClasses?: string;
+};
+
+export function Slider({ className, defaultValue, value, min = 0, max = 100, trackClasses, rangeClasses, thumbClasses, ...props }: SliderProps) {
     const _values = useMemo(
         () => (
             Array.isArray(value) ? value
@@ -14,12 +20,12 @@ export function Slider({ className, defaultValue, value, min = 0, max = 100, ...
     return (
         <SliderPrimitive.Root data-slot="slider" className={cn(sliderClasses, className)} defaultValue={defaultValue} value={value} min={min} max={max} {...props}>
 
-            <SliderPrimitive.Track data-slot="slider-track" className={trackClasses}>
-                <SliderPrimitive.Range data-slot="slider-range" className={rangeClasses} />
+            <SliderPrimitive.Track data-slot="slider-track" className={cn(sliderTrackClasses, trackClasses)}>
+                <SliderPrimitive.Range data-slot="slider-range" className={cn(sliderRangeClasses, rangeClasses)} />
             </SliderPrimitive.Track>
 
             {Array.from({ length: _values.length },
-                (_, index) => <SliderPrimitive.Thumb data-slot="slider-thumb" className={thumbClasses} key={index} />
+                (_, index) => <SliderPrimitive.Thumb data-slot="slider-thumb" className={cn(sliderThumbClasses, thumbClasses)} key={index} />
 
             )}
         </SliderPrimitive.Root>
@@ -38,7 +44,7 @@ data-vertical:flex-col \
 \
 flex items-center touch-none select-none";
 
-const trackClasses = "\
+const sliderTrackClasses = "\
 grow \
 relative \
 bg-muted \
@@ -52,7 +58,7 @@ data-vertical:w-0.75 \
 rounded-full overflow-hidden \
 ";
 
-const rangeClasses = "\
+const sliderRangeClasses = "\
 absolute \
 bg-primary \
 select-none \
@@ -60,7 +66,7 @@ data-horizontal:h-full \
 data-vertical:w-full \
 ";
 
-const thumbClasses = "\
+const sliderThumbClasses = "\
 shrink-0 block relative size-3 \
 bg-white \
 border \
