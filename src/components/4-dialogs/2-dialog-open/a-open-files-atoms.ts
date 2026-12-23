@@ -90,7 +90,9 @@ async function rasterOf(file: File): Promise<RgbaRaster | null> {
         const canvas = blobToCanvas(bitmap);
         bitmap.close();
         const ctx = canvas.getContext('2d', { willReadFrequently: true });
-        if (!ctx) return null;
+        if (!ctx) {
+            return null;
+        }
         const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
         return { width: canvas.width, height: canvas.height, data: image.data };
     } catch {
@@ -101,6 +103,7 @@ async function rasterOf(file: File): Promise<RgbaRaster | null> {
 async function prepareOpen(files: readonly File[]): Promise<PreparedOpen> {
     const classified = classifyFiles(files);
     const animated = [...classified.animated];
+
     const stills: FileItem[] = [];
     for (const item of classified.stills) {
         if (item.ext === 'webp' && await isAnimatedWebp(item.file)) {
@@ -133,10 +136,13 @@ async function prepareOpen(files: readonly File[]): Promise<PreparedOpen> {
     const bySize = new Map<string, FileItem[]>();
     for (const item of stills) {
         const size = sizes.get(item.file);
-        if (!size || size.w <= 0) continue;
+        if (!size || size.w <= 0) {
+            continue;
+        }
         const key = `${size.w}x${size.h}`;
         bySize.set(key, [...(bySize.get(key) ?? []), item]);
     }
+
     let sameSizeGroup: FileItem[] = [];
     for (const group of bySize.values()) {
         if (group.length > sameSizeGroup.length) {
@@ -149,6 +155,8 @@ async function prepareOpen(files: readonly File[]): Promise<PreparedOpen> {
 
     return { animated, stills, parsedJsons, invalidJsonNames, others: classified.others, sizes, sameSizeGroup };
 }
+
+//---------------------------------------------------------------------------
 
 export async function buildPendingOpen(files: readonly File[], hasOpenDocs: boolean): Promise<PendingOpen | null> {
     if (files.length === 0) {
@@ -276,6 +284,7 @@ function registerBlob(draft: DocDraft, file: File): string {
     const key = `${draft.stored.id}-b${draft.blobCounter++}`;
     draft.blobs.set(key, file);
     draft.stored.blobs.push({ key, name: file.name, type: file.type || 'application/octet-stream' });
+
     const handle = getFileHandle(file);
     if (handle) {
         draft.handles.push({ key, handle, directoryHandle: getDirectoryHandle(file) });
@@ -292,7 +301,9 @@ async function buildDocuments(pending: PendingOpen): Promise<DocDraft[]> {
 
     const removeStill = (item: FileItem) => {
         const at = stillsPool.indexOf(item);
-        if (at >= 0) stillsPool.splice(at, 1);
+        if (at >= 0) {
+            stillsPool.splice(at, 1);
+        }
     };
 
     // 1) Pixi JSON documents: atlas sheet, or frames as separate image files.
@@ -301,19 +312,21 @@ async function buildDocuments(pending: PendingOpen): Promise<DocDraft[]> {
         if (atlas) {
             const draft = newDraft(atlas.name, 'sprite-json', pending.groupingMode);
             const key = registerBlob(draft, atlas.file);
-            draft.stored.rawFrames = sheet.frames.map((frame, i) => ({
-                id: `${draft.stored.id}-f${i}`,
-                name: frame.name,
-                durationMs: defaultDuration,
-                width: frame.sourceSize.w,
-                height: frame.sourceSize.h,
-                blobKey: key,
-                rect: frame.frame,
-                rotated: frame.rotated,
-                trimmed: frame.trimmed,
-                spriteSourceSize: frame.spriteSourceSize,
-                sourceSize: frame.sourceSize,
-            }));
+            draft.stored.rawFrames = sheet.frames.map(
+                (frame, i) => ({
+                    id: `${draft.stored.id}-f${i}`,
+                    name: frame.name,
+                    durationMs: defaultDuration,
+                    width: frame.sourceSize.w,
+                    height: frame.sourceSize.h,
+                    blobKey: key,
+                    rect: frame.frame,
+                    rotated: frame.rotated,
+                    trimmed: frame.trimmed,
+                    spriteSourceSize: frame.spriteSourceSize,
+                    sourceSize: frame.sourceSize,
+                })
+            );
             drafts.push(draft);
             removeStill(atlas);
             continue;
@@ -321,18 +334,21 @@ async function buildDocuments(pending: PendingOpen): Promise<DocDraft[]> {
         const separate = matchSeparateFrames(sheet, stillsPool);
         if (separate) {
             const draft = newDraft(item.name, 'sequence', pending.groupingMode);
-            draft.stored.rawFrames = separate.map((still, i) => {
-                const size = prep.sizes.get(still.file) ?? { w: 0, h: 0 };
-                return {
-                    id: `${draft.stored.id}-f${i}`,
-                    name: sheet.frames[i]?.name ?? still.name,
-                    durationMs: defaultDuration,
-                    width: size.w,
-                    height: size.h,
-                    blobKey: registerBlob(draft, still.file),
-                } satisfies RawFrameSpec;
-            });
+            draft.stored.rawFrames = separate.map(
+                (still, i) => {
+                    const size = prep.sizes.get(still.file) ?? { w: 0, h: 0 };
+                    return {
+                        id: `${draft.stored.id}-f${i}`,
+                        name: sheet.frames[i]?.name ?? still.name,
+                        durationMs: defaultDuration,
+                        width: size.w,
+                        height: size.h,
+                        blobKey: registerBlob(draft, still.file),
+                    } satisfies RawFrameSpec;
+                }
+            );
             drafts.push(draft);
+
             for (const still of separate) {
                 removeStill(still);
             }
@@ -354,6 +370,7 @@ async function buildDocuments(pending: PendingOpen): Promise<DocDraft[]> {
 
         if (isGifRef(item.name, item.mime)) {
             const probe = await probeGifBlob(item.file);
+
             if (probe && !probe.overCapReason && probe.frameCount > 0) {
                 draft.stored.loopCount = probe.loopCount ?? 1;
                 draft.stored.rawFrames = Array.from({ length: probe.frameCount }, (_, i) => ({
@@ -374,6 +391,7 @@ async function buildDocuments(pending: PendingOpen): Promise<DocDraft[]> {
                     ? `Frame extraction skipped for "${item.name}": ${probe.overCapReason}. Showing <img> playback instead.`
                     : `Could not extract frames from "${item.name}". Showing <img> playback instead.`);
             }
+
             drafts.push(draft);
             continue;
         }
@@ -409,17 +427,20 @@ async function buildDocuments(pending: PendingOpen): Promise<DocDraft[]> {
         draft.stored.gridCols = cols;
         draft.stored.gridRows = rows;
         rememberGridLayout(size.w, size.h, cols, rows);
+
         const key = registerBlob(draft, item.file);
         const base = item.name.replace(/\.[^.]*$/, '');
-        draft.stored.rawFrames = gridRects(size.w, size.h, cols, rows).map((rect, i) => ({
-            id: `${draft.stored.id}-f${i}`,
-            name: `${base}_${pad(i)}`,
-            durationMs: defaultDuration,
-            width: rect.w,
-            height: rect.h,
-            blobKey: key,
-            rect,
-        }));
+        draft.stored.rawFrames = gridRects(size.w, size.h, cols, rows).map(
+            (rect, i) => ({
+                id: `${draft.stored.id}-f${i}`,
+                name: `${base}_${pad(i)}`,
+                durationMs: defaultDuration,
+                width: rect.w,
+                height: rect.h,
+                blobKey: key,
+                rect,
+            })
+        );
         drafts.push(draft);
         stillsPool.length = 0;
     }
@@ -430,17 +451,19 @@ async function buildDocuments(pending: PendingOpen): Promise<DocDraft[]> {
         if (group.length >= 2) {
             const firstBase = (group[0]?.name ?? 'sequence').replace(/\.[^.]*$/, '');
             const draft = newDraft(`${firstBase} (+${group.length - 1})`, 'sequence', 'B');
-            draft.stored.rawFrames = group.map((still, i) => {
-                const size = prep.sizes.get(still.file) ?? { w: 0, h: 0 };
-                return {
-                    id: `${draft.stored.id}-f${i}`,
-                    name: still.name,
-                    durationMs: defaultDuration,
-                    width: size.w,
-                    height: size.h,
-                    blobKey: registerBlob(draft, still.file),
-                } satisfies RawFrameSpec;
-            });
+            draft.stored.rawFrames = group.map(
+                (still, i) => {
+                    const size = prep.sizes.get(still.file) ?? { w: 0, h: 0 };
+                    return {
+                        id: `${draft.stored.id}-f${i}`,
+                        name: still.name,
+                        durationMs: defaultDuration,
+                        width: size.w,
+                        height: size.h,
+                        blobKey: registerBlob(draft, still.file),
+                    } satisfies RawFrameSpec;
+                }
+            );
             drafts.push(draft);
             for (const still of group) removeStill(still);
         }
@@ -468,35 +491,43 @@ function pad(index: number): string {
 
 //---------------------------------------------------------------------------
 
-export const confirmOpenAtom = atom(null, async (get, set, destination?: OpenDestination) => {
-    const pending = get(pendingOpenAtom);
-    if (!pending) {
-        return;
-    }
-    try {
-        await executeOpen(get, set, destination ? { ...pending, destination } : pending);
-        set(pendingOpenAtom, null);
-    } catch (e) {
-        notice.error(`Failed to open file(s): ${e instanceof Error ? e.message : String(e)}`);
-    }
-});
-
-/** Core open entry point shared by drag-and-drop and the file picker. */
-export const doSetFilesFromOpenAtom = atom(null, async (get, set, files: readonly File[]) => {
-    try {
-        const pending = await buildPendingOpen(files, get(documentsAtom).length > 0);
+export const confirmOpenAtom = atom(
+    null,
+    async (get, set, destination?: OpenDestination) => {
+        const pending = get(pendingOpenAtom);
         if (!pending) {
             return;
         }
-        if (pendingNeedsDialog(pending)) {
-            set(pendingOpenAtom, pending);
-        } else {
-            await executeOpen(get, set, pending);
+
+        try {
+            await executeOpen(get, set, destination ? { ...pending, destination } : pending);
+            set(pendingOpenAtom, null);
+        } catch (e) {
+            notice.error(`Failed to open file(s): ${e instanceof Error ? e.message : String(e)}`);
         }
-    } catch (e) {
-        notice.error(`Failed to open file(s): ${e instanceof Error ? e.message : String(e)}`);
     }
-});
+);
+
+/** Core open entry point shared by drag-and-drop and the file picker. */
+export const doSetFilesFromOpenAtom = atom(
+    null,
+    async (get, set, files: readonly File[]) => {
+        try {
+            const pending = await buildPendingOpen(files, get(documentsAtom).length > 0);
+            if (!pending) {
+                return;
+            }
+
+            if (pendingNeedsDialog(pending)) {
+                set(pendingOpenAtom, pending);
+            } else {
+                await executeOpen(get, set, pending);
+            }
+        } catch (e) {
+            notice.error(`Failed to open file(s): ${e instanceof Error ? e.message : String(e)}`);
+        }
+    }
+);
 
 //---------------------------------------------------------------------------
 
@@ -511,9 +542,11 @@ async function executeOpen(get: Getter, set: Setter, pending: PendingOpen): Prom
         const current = get(documentsAtom);
         const activeId = get(activeDocumentIdAtom);
         const baseOrder = current.find((d) => d.id === activeId)?.stored.order ?? current[0]?.stored.order ?? 0;
-        drafts.forEach((draft, i) => {
-            draft.stored = { ...draft.stored, order: baseOrder + i };
-        });
+        drafts.forEach(
+            (draft, i) => {
+                draft.stored = { ...draft.stored, order: baseOrder + i };
+            }
+        );
     }
 
     const docs = [];
@@ -528,6 +561,7 @@ async function executeOpen(get: Getter, set: Setter, pending: PendingOpen): Prom
 
     set(addDocumentsAtom, { docs, destination: pending.destination });
     set(navigateToPageAtom, MainPage.main);
+    
     if (docs.length > 0) {
         notice.success(docs.length === 1 ? `Opened "${docs[0]!.title}"` : `Opened ${docs.length} documents`);
     }
