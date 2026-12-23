@@ -29,6 +29,9 @@ export function Panel_Navigation() {
                     step={1}
                     disabled={controlsDisabled}
                     onValueChange={(values) => setFrame(values[0] ?? 0)}
+                    trackClasses="data-horizontal:h-4 rounded-xs"
+                    rangeClasses="bg-primary/40"
+                    thumbClasses="rounded-xs w-2 h-5"
                 />
             </div>
 
