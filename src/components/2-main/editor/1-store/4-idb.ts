@@ -8,6 +8,8 @@
 
 import { type StoredDocument } from "../0-model/0-types";
 
+//---------------------------------------------------------------------------
+
 const DB_NAME = 'webpan-editor';
 const DB_VERSION = 2;
 const META_STORE = 'documents';
