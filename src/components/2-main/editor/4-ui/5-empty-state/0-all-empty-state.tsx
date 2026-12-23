@@ -1,5 +1,5 @@
 import { Upload } from "lucide-react";
-import { OpenFileButton } from "../1-tabs-bar/0-all-tabs-bar";
+import { OpenFileButton, OpenFolderButton } from "../1-tabs-bar/0-all-tabs-bar";
 
 export function EmptyState() {
     return (
@@ -11,9 +11,12 @@ export function EmptyState() {
                 <h2 className="text-base font-semibold">Drop an animation file</h2>
                 <p className="text-xs text-muted-foreground leading-relaxed">
                     Drop a GIF, animated WebP, a sprite sheet with its PixiJS JSON,
-                    plain sprite-sheet images, or a set of same-size frames — anywhere in the window.
+                    a folder of frames, plain sprite-sheet images, or a set of same-size frames — anywhere in the window.
                 </p>
-                <OpenFileButton label="Open files…" size="default" variant="default" />
+                <div className="flex items-center gap-2">
+                    <OpenFileButton label="Open files…" size="default" variant="default" />
+                    <OpenFolderButton label="Open folder…" size="default" variant="outline" />
+                </div>
             </div>
         </div>
     );

@@ -4,17 +4,7 @@ import { notice } from "@/ui/local-ui/7-toaster";
 import { activeDocumentAtom, activeSequenceAtom } from "./0-documents-atoms";
 import { activePlaybackAtom, compositedFramesAtom } from "./1-player-atoms";
 import { frameToPngBlob } from "../3-decode/2-frame-thumbs";
-
-function downloadBlob(blob: Blob, filename: string): void {
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = filename;
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
+import { isAbortError, saveBlobWithPicker } from "./6-fs-access";
 
 function safeBaseName(title: string): string {
     const base = title.replace(/\.[^.]*$/, '').replace(/[\\/:*?"<>|]/g, '_').trim();
@@ -34,12 +24,27 @@ export const exportCurrentFrameAtom = atom(null, async (get) => {
         notice.warning('Frame export is unavailable in <img> fallback mode (frames could not be extracted).');
         return;
     }
-    const blob = await frameToPngBlob(frame, get(compositedFramesAtom));
-    if (!blob) {
-        notice.error('Failed to export the current frame.');
-        return;
+    const fileName = `${safeBaseName(doc.title)}_${sequence.name}_frame_${String(playback?.frameIndex ?? 0).padStart(4, '0')}.png`;
+    const blobPromise = frameToPngBlob(frame, get(compositedFramesAtom)).then((blob) => {
+        if (!blob) {
+            throw new Error('Failed to export the current frame.');
+        }
+        return blob;
+    });
+    try {
+        await saveBlobWithPicker({
+            blob: blobPromise,
+            fileName,
+            description: 'PNG image',
+            mimeType: 'image/png',
+            extensions: ['.png'],
+            kind: 'png',
+        });
+    } catch (e) {
+        if (!isAbortError(e)) {
+            notice.error(`Failed to export the current frame: ${e instanceof Error ? e.message : String(e)}`);
+        }
     }
-    downloadBlob(blob, `${safeBaseName(doc.title)}_${sequence.name}_frame_${String(playback?.frameIndex ?? 0).padStart(4, '0')}.png`);
 });
 
 /** Download all frames of the active sequence as a ZIP of PNGs + a JSON manifest. */
@@ -54,7 +59,8 @@ export const exportAllFramesAtom = atom(null, async (get) => {
         return;
     }
     const composited = get(compositedFramesAtom);
-    try {
+    let exportedCount = 0;
+    const blobPromise = (async () => {
         const zip = new JSZip();
         const manifestFrames: { file: string; name: string; durationMs: number; width: number; height: number }[] = [];
         for (let i = 0; i < sequence.frames.length; i++) {
@@ -75,10 +81,22 @@ export const exportAllFramesAtom = atom(null, async (get) => {
             exportedAt: new Date().toISOString(),
             frames: manifestFrames,
         }, null, 2));
-        const blob = await zip.generateAsync({ type: 'blob' });
-        downloadBlob(blob, `${safeBaseName(doc.title)}_${sequence.name}.zip`);
-        notice.success(`Exported ${manifestFrames.length} frame(s).`);
+        exportedCount = manifestFrames.length;
+        return zip.generateAsync({ type: 'blob' });
+    })();
+    try {
+        await saveBlobWithPicker({
+            blob: blobPromise,
+            fileName: `${safeBaseName(doc.title)}_${sequence.name}.zip`,
+            description: 'ZIP archive',
+            mimeType: 'application/zip',
+            extensions: ['.zip'],
+            kind: 'zip',
+        });
+        notice.success(`Exported ${exportedCount} frame(s).`);
     } catch (e) {
-        notice.error(`Failed to export frames: ${e instanceof Error ? e.message : String(e)}`);
+        if (!isAbortError(e)) {
+            notice.error(`Failed to export frames: ${e instanceof Error ? e.message : String(e)}`);
+        }
     }
 });
