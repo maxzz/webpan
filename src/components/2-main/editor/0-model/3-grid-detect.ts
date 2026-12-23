@@ -7,53 +7,72 @@ export interface RgbaRaster {
 export interface GridSuggestion {
     cols: number;
     rows: number;
+    /** Quality in 0..1: the weaker of the two axes' mean gutter transparency. */
     score: number;
 }
 
 const MAX_CELLS_PER_AXIS = 32;
 
 /**
- * Auto-detect a uniform NxM sprite grid by looking for fully transparent
- * gutters on the candidate cell boundaries. Returns the densest divisor pair
- * whose internal boundaries all land on transparent lines, or null when no
- * convincing grid exists (the caller then asks the user for cols/rows).
+ * Minimum mean gutter transparency per axis. Kept lenient on purpose: a few
+ * stray opaque pixels (sword tips, cape edges, antialiasing) that spill into a
+ * gutter must not disqualify the real layout.
+ */
+const MIN_AXIS_SCORE = 0.9;
+
+/**
+ * Every uniform NxM layout whose internal boundaries land on (near-)transparent
+ * gutters, best first. 2D grids rank above 1xN / Nx1 strips, then by score, then
+ * by cell count. Empty when no convincing grid exists.
  *
  * This is a pure function over an RGBA raster so it can be unit-tested
- * without a canvas. The caller always confirms the result with the user.
+ * without a canvas. The caller always confirms the result with the user and can
+ * pick any of the returned candidates.
  */
-export function detectGrid(raster: RgbaRaster): GridSuggestion | null {
+export function detectGridCandidates(raster: RgbaRaster): GridSuggestion[] {
     const { width, height, data } = raster;
     if (width < 2 || height < 2 || data.length < width * height * 4) {
-        return null;
+        return [];
     }
 
     const colZero = columnTransparency(width, height, data);
     const rowZero = rowTransparency(width, height, data);
 
-    let best: GridSuggestion | null = null;
-    for (let cols = 1; cols <= MAX_CELLS_PER_AXIS; cols++) {
-        if (width % cols !== 0) continue;
-        const colScore = boundaryScore(colZero, width, cols);
-        if (colScore < 0.99) continue;
-        const cellW = width / cols;
-        if (cellW < 1) continue;
-        for (let rows = 1; rows <= MAX_CELLS_PER_AXIS; rows++) {
-            if (height % rows !== 0) continue;
+    const colScores = divisorScores(colZero, width);
+    const rowScores = divisorScores(rowZero, height);
+
+    const out: GridSuggestion[] = [];
+    for (const [cols, colScore] of colScores) {
+        for (const [rows, rowScore] of rowScores) {
             if (cols === 1 && rows === 1) continue;
-            const rowScore = boundaryScore(rowZero, height, rows);
-            if (rowScore < 0.99) continue;
             const score = Math.min(colScore, rowScore);
-            const cells = cols * rows;
-            if (!best || cells > best.cols * best.rows || (cells === best.cols * best.rows && score > best.score)) {
-                best = { cols, rows, score };
-            }
+            if (score < MIN_AXIS_SCORE) continue;
+            out.push({ cols, rows, score });
         }
     }
-    // A 1xN / Nx1 strip is a legitimate suggestion only if the other axis
-    // boundaries are perfect gutters too -- boundaryScore(1 cell) === 1, so
-    // require at least one real split on some axis (already guaranteed by
-    // skipping 1x1). Prefer a real 2D grid when one exists.
-    return best;
+
+    const isStrip = (g: GridSuggestion) => g.cols === 1 || g.rows === 1;
+    out.sort((a, b) =>
+        (Number(isStrip(a)) - Number(isStrip(b))) ||
+        (b.score - a.score) ||
+        (b.cols * b.rows - a.cols * a.rows)
+    );
+    return out;
+}
+
+/** Best single suggestion, or null when no convincing grid exists. */
+export function detectGrid(raster: RgbaRaster): GridSuggestion | null {
+    return detectGridCandidates(raster)[0] ?? null;
+}
+
+/** Boundary score for every cell count along one axis that divides `length` evenly. */
+function divisorScores(transparency: Float32Array, length: number): Map<number, number> {
+    const scores = new Map<number, number>();
+    for (let cells = 1; cells <= MAX_CELLS_PER_AXIS && cells <= length; cells++) {
+        if (length % cells !== 0) continue;
+        scores.set(cells, boundaryScore(transparency, length, cells));
+    }
+    return scores;
 }
 
 /** Fraction of transparent pixels per column (alpha === 0). */

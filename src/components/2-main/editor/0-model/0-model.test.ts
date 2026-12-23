@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parsePixiSheet } from "./1-pixi-json";
 import { buildSequences, framePrefix } from "./2-grouping";
-import { detectGrid, gridRects } from "./3-grid-detect";
+import { detectGrid, detectGridCandidates, gridRects } from "./3-grid-detect";
 import { baseNameNoExt, classifyFiles, matchAtlasImage, matchSeparateFrames } from "./4-classify";
 import { advancePlayback } from "./5-playback";
 import { type RawFrameSpec } from "./0-types";
@@ -80,6 +80,27 @@ describe('detectGrid', () => {
         const got = detectGrid({ width: 48, height: 32, data: rasterWithGutters(48, 32, 3, 2) });
         expect(got?.cols).toBe(3);
         expect(got?.rows).toBe(2);
+    });
+
+    it('a few stray opaque pixels in the gutters do not collapse a 4x4 grid to 1x4', () => {
+        const width = 64, height = 64, cols = 4, rows = 4;
+        const data = rasterWithGutters(width, height, cols, rows);
+        // Stray sprite pixels spilling into the internal vertical gutters (x=32, x=48).
+        for (let y = 0; y < height; y += 33) {
+            data[(y * width + 32) * 4 + 3] = 255;
+            data[(y * width + 48) * 4 + 3] = 255;
+        }
+        const raster = { width, height, data };
+        const got = detectGrid(raster);
+        expect(got).toMatchObject({ cols: 4, rows: 4 });
+        expect(detectGridCandidates(raster).map((g) => `${g.cols}x${g.rows}`)).toContain('1x4');
+    });
+
+    it('ranks 2D grids above 1xN strips and lists all plausible layouts', () => {
+        const candidates = detectGridCandidates({ width: 48, height: 32, data: rasterWithGutters(48, 32, 3, 2) });
+        expect(candidates[0]).toMatchObject({ cols: 3, rows: 2 });
+        expect(candidates.some((g) => g.cols === 1 || g.rows === 1)).toBe(true);
+        expect(candidates.findIndex((g) => g.cols === 1 || g.rows === 1)).toBeGreaterThan(0);
     });
 
     it('returns null for a fully opaque image', () => {

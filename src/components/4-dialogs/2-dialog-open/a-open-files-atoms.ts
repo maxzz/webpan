@@ -8,7 +8,7 @@ import { type DocumentKind, type GroupingMode, type PixiSheet, type RawFrameSpec
 import { classifyFiles, isAnimatedWebp, matchAtlasImage, matchSeparateFrames, type FileItem } from "@/components/2-main/editor/0-model/4-classify";
 import { naturalSortNames } from "@/components/2-main/editor/0-model/2-grouping";
 import { parsePixiSheet } from "@/components/2-main/editor/0-model/1-pixi-json";
-import { detectGrid, gridRects, type GridSuggestion, type RgbaRaster } from "@/components/2-main/editor/0-model/3-grid-detect";
+import { detectGridCandidates, gridRects, type GridSuggestion, type RgbaRaster } from "@/components/2-main/editor/0-model/3-grid-detect";
 import { probeAnimatedImage } from "@/components/2-main/editor/3-decode/0-image-decoder";
 import { isGifRef, probeGifBlob } from "@/components/2-main/editor/3-decode/4-gif-decode";
 import { blobToCanvas, imageSizeOfBlob } from "@/components/2-main/editor/3-decode/1-sprite-slice";
@@ -52,6 +52,8 @@ export interface PendingOpen {
     gridCols: number;
     gridRows: number;
     gridSuggestion: GridSuggestion | null;
+    /** All plausible layouts for the single still, best first (one-click alternatives). */
+    gridCandidates: GridSuggestion[];
     needsDestination: boolean;
     needsStillsChoice: boolean;
     needsGridConfirm: boolean;
@@ -156,13 +158,14 @@ export async function buildPendingOpen(files: readonly File[], hasOpenDocs: bool
     const needsGrouping = prep.parsedJsons.length > 0;
     const needsGridConfirm = prep.stills.length === 1 && prep.animated.length === 0 && prep.parsedJsons.length === 0 && prep.sameSizeGroup.length === 0;
 
-    let gridSuggestion: GridSuggestion | null = null;
+    let gridCandidates: GridSuggestion[] = [];
     if (needsGridConfirm && prep.stills[0]) {
         const raster = await rasterOf(prep.stills[0].file);
         if (raster) {
-            gridSuggestion = detectGrid(raster);
+            gridCandidates = detectGridCandidates(raster);
         }
     }
+    const gridSuggestion = gridCandidates[0] ?? null;
 
     const summary: string[] = [];
     if (prep.animated.length > 0) {
@@ -185,8 +188,9 @@ export async function buildPendingOpen(files: readonly File[], hasOpenDocs: bool
     }
 
     if (needsGridConfirm) {
+        const alternatives = gridCandidates.slice(1, 4).map((g) => `${g.cols}×${g.rows}`);
         summary.push(gridSuggestion
-            ? `Single image — auto-detected grid ${gridSuggestion.cols}×${gridSuggestion.rows}`
+            ? `Single image — auto-detected grid ${gridSuggestion.cols}×${gridSuggestion.rows}${alternatives.length ? ` (also ${alternatives.join(', ')})` : ''}`
             : 'Single image — no grid auto-detected');
     }
 
@@ -212,6 +216,7 @@ export async function buildPendingOpen(files: readonly File[], hasOpenDocs: bool
         gridCols: gridSuggestion?.cols ?? 2,
         gridRows: gridSuggestion?.rows ?? 2,
         gridSuggestion,
+        gridCandidates,
         needsDestination: hasOpenDocs,
         needsStillsChoice,
         needsGridConfirm,

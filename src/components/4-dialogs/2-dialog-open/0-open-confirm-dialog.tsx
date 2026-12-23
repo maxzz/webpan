@@ -92,7 +92,7 @@ function GridConfirm() {
         return null;
     }
     return (
-        <fieldset className="flex-1 flex items-center gap-x-6">
+        <fieldset className="flex-1 flex flex-wrap items-center gap-x-6 gap-y-3">
             <Label className="h-7 flex items-center gap-1.5 cursor-pointer">
                 <Checkbox checked={pending.useGrid} onCheckedChange={(checked) => update({ useGrid: checked === true })} />
                 Open as grid
@@ -125,11 +125,30 @@ function GridConfirm() {
                 </div>
             )}
 
-            {/* {pending.gridSuggestion && (
-                <p className="text-xs text-muted-foreground">
-                    Auto-detected {pending.gridSuggestion.cols}×{pending.gridRows} grid — adjust if needed.
-                </p>
-            )} */}
+            {pending.gridCandidates.length > 0 && (
+                <div className="flex flex-col gap-1.5">
+                    <span className="text-xs text-muted-foreground">
+                        {pending.gridCandidates.length > 1 ? 'Possible layouts (pick one):' : 'Detected layout:'}
+                    </span>
+                    <div className="flex flex-wrap gap-1">
+                        {pending.gridCandidates.map((g, i) => {
+                            const selected = pending.gridCols === g.cols && pending.gridRows === g.rows;
+                            return (
+                                <Button
+                                    key={`${g.cols}x${g.rows}`}
+                                    size="sm"
+                                    variant={selected ? 'default' : 'outline'}
+                                    className="h-6 px-2 text-xs tabular-nums"
+                                    title={`Score ${g.score.toFixed(3)}${i === 0 ? ' (best match)' : ''}`}
+                                    onClick={() => update({ useGrid: true, gridCols: g.cols, gridRows: g.rows })}
+                                >
+                                    {g.cols}×{g.rows}{i === 0 ? ' ★' : ''}
+                                </Button>
+                            );
+                        })}
+                    </div>
+                </div>
+            )}
         </fieldset>
     );
 }
