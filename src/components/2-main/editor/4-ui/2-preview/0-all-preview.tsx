@@ -8,7 +8,7 @@ import { Label } from "@/ui/shadcn/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/shadcn/select";
 import { type GroupingMode } from "../../0-model/0-types";
 import { activeDocumentAtom, activeSequenceAtom, regroupActiveDocumentAtom } from "../../1-store/0-documents-atoms";
-import { activePlaybackAtom, compositedFramesAtom, selectSequenceAtom } from "../../1-store/1-player-atoms";
+import { activePlaybackAtom, compositedFramesAtom, selectSequenceAtom, togglePlayAtom } from "../../1-store/1-player-atoms";
 import { frameView } from "../../3-decode/2-frame-thumbs";
 import { previewViewSettings } from "@/components/4-dialogs/8-3-options/preview-options/0-preview-view-settings";
 import { PREVIEW_PADDING, RULER_SIZE, computePreviewRulers, previewBoxSize } from "@/components/4-dialogs/8-3-options/preview-options/1-preview-layout";
@@ -29,6 +29,7 @@ export function Panel_Preview() {
     const composited = useAtomValue(compositedFramesAtom);
     const selectSequence = useSetAtom(selectSequenceAtom);
     const regroup = useSetAtom(regroupActiveDocumentAtom);
+    const togglePlay = useSetAtom(togglePlayAtom);
     const { showFrameBorder } = useSnapshot(appSettings);
     const viewSettings = useSnapshot(previewViewSettings);
     const guides = useAtomValue(activeGuidesAtom);
@@ -58,6 +59,7 @@ export function Panel_Preview() {
         : null;
     const rulers = viewSettings.showRulers ? layout : null;
     const showGuideStrip = !!layout && !viewSettings.showRulers && !!guides.showButtons;
+    const canTogglePlayback = !doc.fallbackUrl && sequence.frames.length > 1;
 
     return (
         <div className="size-full min-h-0 flex flex-col">
@@ -153,6 +155,12 @@ export function Panel_Preview() {
                     transition={{ duration: 0.15 }}
                     className="relative min-h-0 min-w-0 overflow-hidden grid place-items-center"
                     style={{ ...previewAreaStyle(viewSettings), padding: PREVIEW_PADDING }}
+                    onPointerDown={(event) => {
+                        if (!canTogglePlayback || event.button !== 0 || !isPreviewSurfaceTarget(event.target, event.currentTarget)) {
+                            return;
+                        }
+                        togglePlay();
+                    }}
                 >
                     {doc.fallbackUrl || frame?.fallbackUrl
                         ? (
@@ -218,4 +226,12 @@ export function Panel_Preview() {
             )}
         </div>
     );
+}
+
+/** True when the pointer hit the preview cell, the frame canvas/image, or empty space around the frame. */
+function isPreviewSurfaceTarget(target: EventTarget, currentTarget: EventTarget): boolean {
+    if (target === currentTarget) {
+        return true;
+    }
+    return target instanceof HTMLCanvasElement || target instanceof HTMLImageElement;
 }
