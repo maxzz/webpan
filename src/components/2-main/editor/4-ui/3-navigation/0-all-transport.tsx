@@ -6,13 +6,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Slider } from "@/ui/shadcn/slider";
 import { cn } from "@/utils/classnames";
 import { activeDocumentAtom, activeSequenceAtom } from "../../1-store/0-documents-atoms";
-import { activePlaybackAtom, setFrameIndexAtom, setSpeedAtom, stepFrameAtom, toggleLoopAtom, togglePlayAtom } from "../../1-store/1-player-atoms";
+import { activePlaybackAtom, scrubFrameAtom, setPlayingAtom, setSpeedAtom, stepFrameAtom, toggleLoopAtom, togglePlayAtom } from "../../1-store/1-player-atoms";
 import { OnionSkinButtons } from "../2-preview/4-onion-skin/1-ui-buttons";
 
 export function Panel_Navigation() {
     const sequence = useAtomValue(activeSequenceAtom);
     const playback = useAtomValue(activePlaybackAtom);
-    const setFrame = useSetAtom(setFrameIndexAtom);
+    const scrubFrame = useSetAtom(scrubFrameAtom);
+    const setPlaying = useSetAtom(setPlayingAtom);
 
     const frameCount = sequence?.frames.length ?? 0;
     const frameIndex = playback?.frameIndex ?? 0;
@@ -28,7 +29,9 @@ export function Panel_Navigation() {
                     max={Math.max(0, frameCount - 1)}
                     step={1}
                     disabled={controlsDisabled}
-                    onValueChange={(values) => setFrame(values[0] ?? 0)}
+                    // Pause immediately so a click on the moving thumb (which does not fire onValueChange) still stops playback.
+                    onPointerDown={() => setPlaying(false)}
+                    onValueChange={(values) => scrubFrame(values[0] ?? 0)}
                     trackClasses="data-horizontal:h-4 rounded-xs"
                     rangeClasses="bg-primary/40"
                     thumbClasses="rounded-xs w-2 h-5"

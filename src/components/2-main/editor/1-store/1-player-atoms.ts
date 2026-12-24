@@ -96,6 +96,20 @@ export const setFrameIndexAtom = atom(null, (get, set, index: number) => {
     set(playbackAtomFor(id), (prev) => ({ ...prev, frameIndex: clampFrameIndex(index, frames.length), accMs: 0, completedPasses: 0 }));
 });
 
+/** Timeline scrub: jump to `index` and stop playback so the clicked frame stays put. */
+export const scrubFrameAtom = atom(null, (get, set, index: number) => {
+    const id = get(activeDocumentIdAtom);
+    const frames = get(activeSequenceAtom)?.frames ?? [];
+    if (!id) return;
+    set(playbackAtomFor(id), (prev) => ({
+        ...prev,
+        isPlaying: false,
+        frameIndex: clampFrameIndex(index, frames.length),
+        accMs: 0,
+        completedPasses: 0,
+    }));
+});
+
 export const setSpeedAtom = atom(null, (get, set, speed: number) => {
     const id = get(activeDocumentIdAtom);
     if (!id) return;
