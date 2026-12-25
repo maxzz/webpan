@@ -6,8 +6,8 @@ import { appSettings } from "@/store/1-ui-settings";
 
 import { MainPage, navigateToPageAtom } from "@/components/5-welcome/a-ui-app-page";
 import { AppLogo } from "@/components/5-welcome/2-app-logo";
-import { AppMenu } from "./2-app-menu";
-import { ExportButtons } from "../2-main/editor/4-ui/3-navigation/1-export-buttons";
+import { AppMenu } from "./1-app-menu";
+import { ExportButtons } from "./2-export-buttons";
 import { isOpenOptionsDialogAtom } from "@/components/4-dialogs/8-3-options/9-types-options";
 import { isThemeDark, toggleTheme } from "@/utils/theme-utils";
 

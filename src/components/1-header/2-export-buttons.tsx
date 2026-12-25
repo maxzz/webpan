@@ -1,8 +1,8 @@
 import { useAtomValue, useSetAtom } from "jotai";
 import { Download, FileArchive } from "lucide-react";
 import { Button } from "@/ui/shadcn/button";
-import { activeDocumentAtom, activeSequenceAtom } from "../../1-store/0-documents-atoms";
-import { exportAllFramesAtom, exportCurrentFrameAtom } from "../../1-store/3-export-atoms";
+import { activeDocumentAtom, activeSequenceAtom } from "../2-main/editor/1-store/0-documents-atoms";
+import { exportAllFramesAtom, exportCurrentFrameAtom } from "../2-main/editor/1-store/3-export-atoms";
 
 export function ExportButtons() {
     const doc = useAtomValue(activeDocumentAtom);
