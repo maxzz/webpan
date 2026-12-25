@@ -43,7 +43,26 @@ isProject: false
   - WebP tab: mode switch (animation, sprite, or selected frames), each saved as PNG or WebP. Sprite mode shows columns/rows, padding, spacing. Animation mode uses per-frame durations.
   - Each tab keeps its own settings in state so switching tabs does not reset them.
 - Reuse the existing options dialog components for the tab list and layout where practical (e.g. `src/components/4-dialogs/8-3-options/`).
-- Export logic in `src/components/2-main/editor/1-store/3-export-atoms.ts`:
+
+## State management
+
+- Use Jotai, not `useState` or React context. The app already keeps its state in Jotai atoms (`3-export-atoms.ts`, `0-documents-atoms.ts`), so the export dialog fits the same pattern and its state can be read from any component.
+- Put all export state in atoms:
+  - Base atoms: `exportFormatAtom`, `exportScopeAtom`, `exportSelectedFramesAtom`, `exportGifOptionsAtom`, `exportWebpOptionsAtom`, `exportSpriteOptionsAtom`, `isOpenExportDialogAtom`.
+  - Derived atoms: `exportFrameIndicesAtom` (resolves scope to frame indices), `exportFileNameAtom`, `exportCanEmitAtom` (disables the Export button when nothing is selected).
+- Components write through `useSetAtom` and read through `useAtomValue`. Event handlers call `set` directly.
+- Avoid `useCallback` and `useEffect` in the new components. Put side effects (encoding, save) in write-only action atoms, such as `runExportAtom`, and call them from `onClick`. Derive values with atoms, not effects.
+- Valtio is not needed. Jotai already covers reactivity and reuse, and adding a second store would split the state model.
+
+## File layout
+
+- Keep the new code in its own folder so it stays separate from the rest of the app. For example:
+  - `src/components/4-dialogs/9-export/` for the dialog UI (tabs, PNG/GIF/WebP panels, filmstrip selection).
+  - `src/components/4-dialogs/9-export/export-state/` for the atoms (`0-export-atoms.ts`, `1-export-derived-atoms.ts`, `2-export-run-atom.ts`).
+  - `src/components/4-dialogs/9-export/encoders/` for the GIF, animated WebP, sprite, and PNG encoders.
+- Only `1-app-menu.tsx` changes outside the new folders, plus one import for the dialog mount point.
+- `3-export-atoms.ts` keeps the existing `ExportButtons` behavior. The new encoders are called from the new folder, so there is no mixing.
+- Export logic lives in the new `9-export/` folder (see File layout), reading the existing atoms from `2-main/editor/1-store/`:
   - Reuse `frameToPngBlob(frame, compositedFramesAtom)` for PNG frames.
   - Add a canvas-based sprite compositor for grid layout.
   - Add a GIF encoder and an animated WebP encoder (new dependency, e.g. a WASM WebP/GIF package).
