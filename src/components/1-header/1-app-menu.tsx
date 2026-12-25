@@ -1,11 +1,11 @@
 import { useAtomValue, useSetAtom } from "jotai";
-import { Download, FileArchive, Folder, FolderOpen, SlidersHorizontal } from "lucide-react";
+import { Download, Folder, FolderOpen, SlidersHorizontal } from "lucide-react";
 import { Menubar, MenubarContent, MenubarItem, MenubarMenu, MenubarSeparator, MenubarTrigger } from "@/ui/shadcn/menubar";
 
 import { doSetFilesFromPickerAtom, doSetFolderFromPickerAtom } from "@/components/4-dialogs/2-dialog-open/a-open-files-atoms";
 import { isOpenOptionsDialogAtom } from "@/components/4-dialogs/8-3-options/9-types-options";
 import { activeDocumentAtom, activeSequenceAtom } from "@/components/2-main/editor/1-store/0-documents-atoms";
-import { exportAllFramesAtom, exportCurrentFrameAtom } from "@/components/2-main/editor/1-store/3-export-atoms";
+import { openExportDialogAtom } from "@/components/4-dialogs/9-export/export-state/0-export-atoms";
 
 /** Application menu bar (rendered inside the header): open, save, and options commands. */
 export function AppMenu() {
@@ -14,8 +14,7 @@ export function AppMenu() {
     
     const openFiles = useSetAtom(doSetFilesFromPickerAtom);
     const openFolder = useSetAtom(doSetFolderFromPickerAtom);
-    const exportCurrent = useSetAtom(exportCurrentFrameAtom);
-    const exportAll = useSetAtom(exportAllFramesAtom);
+    const openExport = useSetAtom(openExportDialogAtom);
     const setOptionsOpen = useSetAtom(isOpenOptionsDialogAtom);
 
     const frameCount = sequence?.frames.length ?? 0;
@@ -41,14 +40,9 @@ export function AppMenu() {
 
                     <MenubarSeparator />
 
-                    <MenubarItem disabled={saveDisabled} onSelect={() => void exportCurrent()}>
+                    <MenubarItem disabled={saveDisabled} onSelect={() => openExport()}>
                         <Download />
-                        Save as PNG…
-                    </MenubarItem>
-
-                    <MenubarItem disabled={saveDisabled} onSelect={() => void exportAll()}>
-                        <FileArchive />
-                        Save frames as ZIP…
+                        Export…
                     </MenubarItem>
 
                     <MenubarSeparator />

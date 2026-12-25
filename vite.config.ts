@@ -15,6 +15,12 @@ export default defineConfig({
             '@': path.resolve(import.meta.dirname, './src'),
         },
     },
+    optimizeDeps: {
+        exclude: ['wasm-webp'], // Pre-bundling would break its import.meta.url lookup of the .wasm file
+    },
+    worker: {
+        format: 'es',
+    },
     build: {
         rolldownOptions: {
             output: {

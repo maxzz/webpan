@@ -7,7 +7,7 @@ import { activePlaybackAtom, compositedFramesAtom } from "./1-player-atoms";
 import { frameToPngBlob } from "../3-decode/2-frame-thumbs";
 import { isAbortError, saveBlobWithPicker } from "./6-fs-access";
 
-function safeBaseName(title: string): string {
+export function safeBaseName(title: string): string {
     const base = title.replace(/\.[^.]*$/, '').replace(/[\\/:*?"<>|]/g, '_').trim();
     return base.length > 0 ? base : 'document';
 }
