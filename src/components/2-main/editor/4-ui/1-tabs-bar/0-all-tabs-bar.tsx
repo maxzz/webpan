@@ -51,7 +51,7 @@ export function TabsBar() {
     }
 
     return (
-        <div className="shrink-0 px-2 py-1.5 bg-muted/30 border-b overflow-x-auto flex items-center gap-1">
+        <div className="shrink-0 px-2 py-1.5 bg-muted/30 border-b flex flex-wrap items-center gap-1">
             {documents.map((doc) => {
                 const isActive = doc.id === activeId;
                 return (
