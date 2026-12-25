@@ -4,6 +4,7 @@ import { spriteLayout } from "./1-sprite-layout";
 import { createGifWriter, toGifDelays, type GifWriterOptions } from "./2-gif-encoder";
 import { fixWebpAnimation } from "./3-webp-header";
 import { spriteJson } from "./7-sprite-json";
+import { cleanFileName } from "../export-state/3-file-name";
 import { parsePixiSheet } from "@/components/2-main/editor/0-model/1-pixi-json";
 
 const R = [255, 0, 0, 255];
@@ -60,6 +61,15 @@ describe("spriteJson", () => {
         const names = ['a.png', 'a_2.png', 'a_2_2.png', 'frame_10', 'frame_2'];
         expect(Object.keys(json.frames)).toEqual(names);
         expect(json.animations.walk).toEqual(names);
+    });
+});
+
+describe("cleanFileName", () => {
+    it("replaces forbidden characters and drops a typed extension", () => {
+        expect(cleanFileName(' a/b:c?.GIF ', '.gif')).toBe('a_b_c_');
+        expect(cleanFileName('hero v1.2', '.gif')).toBe('hero v1.2');
+        expect(cleanFileName('hero...', '.gif')).toBe('hero');
+        expect(cleanFileName('  ', '.gif')).toBe('');
     });
 });
 

@@ -5,7 +5,8 @@ import { activePlaybackAtom } from "@/components/2-main/editor/1-store/1-player-
 import { safeBaseName } from "@/components/2-main/editor/1-store/3-export-atoms";
 import { type StillFormat } from "../9-types-export";
 import { maxFrameSize, spriteLayout } from "../encoders/1-sprite-layout";
-import { exportFormatAtom, exportGifOptionsAtom, exportScopeAtom, exportSelectedFramesAtom, exportSpriteOptionsAtom, exportWebpOptionsAtom } from "./0-export-atoms";
+import { cleanFileName } from "./3-file-name";
+import { exportCustomNameAtom, exportFormatAtom, exportGifOptionsAtom, exportScopeAtom, exportSelectedFramesAtom, exportSpriteOptionsAtom, exportWebpOptionsAtom } from "./0-export-atoms";
 
 const MAX_SIDE_WEBP = 16383;
 const MAX_SIDE_CANVAS = 16384; // Also the practical limit for GIF, which is rendered through a canvas
@@ -71,7 +72,8 @@ export const exportSizeAtom = atom<{ w: number; h: number; } | null>((get) => {
     return { w: Math.max(1, Math.round(size.w * scale)), h: Math.max(1, Math.round(size.h * scale)) };
 });
 
-export const exportFileNameAtom = atom((get) => {
+/** Suggested name, without the extension. */
+export const exportAutoNameAtom = atom((get) => {
     const doc = get(activeDocumentAtom);
     const sequence = get(activeSequenceAtom);
     if (!doc || !sequence) {
@@ -81,13 +83,29 @@ export const exportFileNameAtom = atom((get) => {
     const indices = get(exportFrameIndicesAtom);
     const base = safeBaseName(`${doc.title}`) + `_${sequence.name.replace(/[\\/:*?"<>|]/g, '_')}`;
     switch (output.kind) {
-        case 'gif': return `${base}.gif`;
-        case 'webp-animation': return `${base}.webp`;
-        case 'sprite': return `${base}_sprite.${get(exportSpriteOptionsAtom).saveJson ? 'zip' : output.still}`;
+        case 'gif':
+        case 'webp-animation': return base;
+        case 'sprite': return `${base}_sprite`;
         case 'frames': return indices.length === 1
-            ? `${base}_frame_${String(indices[0]).padStart(4, '0')}.${output.still}`
-            : `${base}_${output.still}.zip`;
+            ? `${base}_frame_${String(indices[0]).padStart(4, '0')}`
+            : `${base}_${output.still}`;
     }
+});
+
+/** Follows from the settings, including the leading dot. */
+export const exportExtensionAtom = atom((get) => {
+    const output = get(exportOutputAtom);
+    switch (output.kind) {
+        case 'gif': return '.gif';
+        case 'webp-animation': return '.webp';
+        case 'sprite': return get(exportSpriteOptionsAtom).saveJson ? '.zip' : `.${output.still}`;
+        case 'frames': return get(exportFrameIndicesAtom).length === 1 ? `.${output.still}` : '.zip';
+    }
+});
+
+export const exportFileNameAtom = atom((get) => {
+    const extension = get(exportExtensionAtom);
+    return (cleanFileName(get(exportCustomNameAtom) ?? '', extension) || get(exportAutoNameAtom)) + extension;
 });
 
 /** Why the export can't run with the current settings, or null when it can. */

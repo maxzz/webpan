@@ -316,7 +316,7 @@ async function buildDocuments(pending: PendingOpen): Promise<DocDraft[]> {
                 (frame, i) => ({
                     id: `${draft.stored.id}-f${i}`,
                     name: frame.name,
-                    durationMs: defaultDuration,
+                    durationMs: frame.durationMs ?? defaultDuration,
                     width: frame.sourceSize.w,
                     height: frame.sourceSize.h,
                     blobKey: key,
@@ -340,7 +340,7 @@ async function buildDocuments(pending: PendingOpen): Promise<DocDraft[]> {
                     return {
                         id: `${draft.stored.id}-f${i}`,
                         name: sheet.frames[i]?.name ?? still.name,
-                        durationMs: defaultDuration,
+                        durationMs: sheet.frames[i]?.durationMs ?? defaultDuration,
                         width: size.w,
                         height: size.h,
                         blobKey: registerBlob(draft, still.file),

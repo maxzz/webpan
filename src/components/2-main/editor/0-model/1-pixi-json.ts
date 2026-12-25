@@ -7,6 +7,7 @@ import { type PixiFrame, type PixiSheet, type Rect, type Size } from "./0-types"
  *                                "spriteSourceSize": {x,y,w,h}, "sourceSize": {w,h} }, ... },
  *   "meta": { "image": "sheet.png", "size": {w,h}, "scale": "1" }
  * }
+ * A frame may also have "duration" in ms (Aseprite and this app's sprite export).
  * Frame order = JSON insertion order (Object.entries order for string keys).
  */
 export function parsePixiSheet(input: unknown): PixiSheet {
@@ -58,6 +59,7 @@ function parsePixiFrame(name: string, raw: unknown): PixiFrame {
         trimmed: entry['trimmed'] === true,
         spriteSourceSize,
         sourceSize,
+        ...(isPositiveNumber(entry['duration']) && { durationMs: entry['duration'] as number }),
     };
 }
 

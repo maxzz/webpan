@@ -77,6 +77,21 @@ export const selectAllExportFramesAtom = atom(null, (get, set, selected: boolean
 
 //---------------------------------------------------------------------------
 
+// File name typed by the user, without the extension. Like the selection, it belongs
+// to one sequence. null = not edited, so the automatic name is used.
+
+const customNameAtom = atom<{ key: string; name: string; }>({ key: '', name: '' });
+
+export const exportCustomNameAtom = atom(
+    (get) => {
+        const { key, name } = get(customNameAtom);
+        return key === get(selectionKeyAtom) ? name : null;
+    },
+    (get, set, name: string) => set(customNameAtom, { key: get(selectionKeyAtom), name }),
+);
+
+//---------------------------------------------------------------------------
+
 /** Open the dialog. Playback is paused so that "current frame" stays the frame the user sees. */
 export const openExportDialogAtom = atom(null, (_get, set) => {
     set(setPlayingAtom, false);

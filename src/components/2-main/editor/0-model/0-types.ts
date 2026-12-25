@@ -30,6 +30,7 @@ export interface PixiFrame {
     trimmed: boolean;
     spriteSourceSize: Rect;
     sourceSize: Size;
+    durationMs?: number; // Aseprite-style "duration"; absent when the JSON has none
 }
 
 export interface PixiSheet {

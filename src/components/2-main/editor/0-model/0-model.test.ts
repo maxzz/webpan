@@ -25,6 +25,12 @@ describe('parsePixiSheet', () => {
         expect(sheet.frames[1]).toMatchObject({ name: 'walk_01.png', rotated: true, trimmed: true, spriteSourceSize: { x: 2, y: 3, w: 10, h: 12 } });
     });
 
+    it('reads frame durations and ignores missing or invalid ones', () => {
+        const frame = { x: 0, y: 0, w: 4, h: 4 };
+        const sheet = parsePixiSheet({ frames: { a: { frame, duration: 250 }, b: { frame }, c: { frame, duration: 0 }, d: { frame, duration: '90' } } });
+        expect(sheet.frames.map((f) => f.durationMs)).toEqual([250, undefined, undefined, undefined]);
+    });
+
     it('rejects invalid sheets', () => {
         expect(() => parsePixiSheet({})).toThrow();
         expect(() => parsePixiSheet({ frames: {} })).toThrow();
