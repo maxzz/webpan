@@ -4,7 +4,9 @@ import { spriteLayout } from "./1-sprite-layout";
 import { createGifWriter, toGifDelays, type GifWriterOptions } from "./2-gif-encoder";
 import { fixWebpAnimation } from "./3-webp-header";
 import { spriteJson } from "./7-sprite-json";
+import { type ExportSettings } from "../9-types-export";
 import { cleanFileName } from "../export-state/3-file-name";
+import { DEFAULT_EXPORT_SETTINGS, getValidExportSettings } from "../export-state/4-export-local-storage";
 import { parsePixiSheet } from "@/components/2-main/editor/0-model/1-pixi-json";
 
 const R = [255, 0, 0, 255];
@@ -61,6 +63,29 @@ describe("spriteJson", () => {
         const names = ['a.png', 'a_2.png', 'a_2_2.png', 'frame_10', 'frame_2'];
         expect(Object.keys(json.frames)).toEqual(names);
         expect(json.animations.walk).toEqual(names);
+    });
+});
+
+describe("getValidExportSettings", () => {
+    it("uses the defaults when nothing is stored, with lossless WebP", () => {
+        expect(getValidExportSettings(null)).toEqual(DEFAULT_EXPORT_SETTINGS);
+        expect(DEFAULT_EXPORT_SETTINGS.webp.quality).toBe('lossless');
+    });
+
+    it("restores saved settings unchanged", () => {
+        const saved: ExportSettings = {
+            format: 'webp',
+            scope: 'selected',
+            gif: { loopMode: 'count', loopCount: 7, overrideDelay: true, delayMs: 80, colors: 64, dither: 'none', scale: 0.5, transparent: false, matteColor: '#12ab34' },
+            webp: { mode: 'sprite', stillFormat: 'png', quality: 75 },
+            sprite: { gridMode: 'rows', count: 2, padding: 4, spacing: 1, saveJson: false },
+        };
+        expect(getValidExportSettings(JSON.parse(JSON.stringify(saved)))).toEqual(saved);
+    });
+
+    it("replaces only the invalid values", () => {
+        const settings = getValidExportSettings({ format: 'bmp', gif: { delayMs: 1, colors: 64, scale: '2' }, webp: { quality: 33 }, sprite: 'x' });
+        expect(settings).toEqual({ ...DEFAULT_EXPORT_SETTINGS, gif: { ...DEFAULT_EXPORT_SETTINGS.gif, colors: 64 } });
     });
 });
 

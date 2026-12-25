@@ -1,6 +1,6 @@
 import { useAtom } from "jotai";
 import { exportSpriteOptionsAtom, exportWebpOptionsAtom } from "./export-state/0-export-atoms";
-import { type SpriteGridMode, type StillFormat, type WebpMode, type WebpQuality } from "./9-types-export";
+import { EXPORT_LIMITS, type SpriteGridMode, type StillFormat, type WebpMode, type WebpQuality } from "./9-types-export";
 import { NumberRow, type SelectItems, SelectRow, SubHeader, SwitchRow } from "./8-export-controls";
 
 export function Tab_Webp() {
@@ -47,10 +47,10 @@ function SpriteSection() {
         <SubHeader>Sprite layout</SubHeader>
         <SelectRow label="Grid" items={GRID_ITEMS} value={gridMode} onChange={(next) => patch({ gridMode: next })} />
         {gridMode !== 'auto' && (
-            <NumberRow label={gridMode === 'columns' ? "Columns" : "Rows"} value={count} min={1} max={1000} onChange={(next) => patch({ count: next })} />
+            <NumberRow label={gridMode === 'columns' ? "Columns" : "Rows"} value={count} {...EXPORT_LIMITS.gridCount} onChange={(next) => patch({ count: next })} />
         )}
-        <NumberRow label="Padding, px" tip="Empty space around the whole sheet." value={padding} min={0} max={256} onChange={(next) => patch({ padding: next })} />
-        <NumberRow label="Spacing, px" tip="Empty space between neighboring frames." value={spacing} min={0} max={256} onChange={(next) => patch({ spacing: next })} />
+        <NumberRow label="Padding, px" tip="Empty space around the whole sheet." value={padding} {...EXPORT_LIMITS.gap} onChange={(next) => patch({ padding: next })} />
+        <NumberRow label="Spacing, px" tip="Empty space between neighboring frames." value={spacing} {...EXPORT_LIMITS.gap} onChange={(next) => patch({ spacing: next })} />
     </>);
 }
 

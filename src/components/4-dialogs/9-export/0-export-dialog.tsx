@@ -51,6 +51,7 @@ function ExportBody() {
                 orientation="vertical"
                 value={format}
                 onValueChange={setFormat}
+                transition={tabTransition}
                 aria-label="Export format"
             />
 
@@ -80,6 +81,9 @@ function ExportFooter() {
         </div>
     );
 }
+
+// The options switch instantly; with the default, slower highlight the switch looks delayed.
+const tabTransition = { duration: 0.1, ease: "easeOut" } as const;
 
 const formatTabs: { id: ExportFormat; label: string; Panel: ComponentType; }[] = [
     { id: 'png', label: 'PNG', /*  */ Panel: Tab_Png },

@@ -1,45 +1,40 @@
 import { atom } from "jotai";
 import { activeDocumentAtom, activeSequenceAtom } from "@/components/2-main/editor/1-store/0-documents-atoms";
 import { setPlayingAtom } from "@/components/2-main/editor/1-store/1-player-atoms";
-import { type ExportFormat, type ExportScope, type GifOptions, type SpriteOptions, type WebpOptions, isOpenExportDialogAtom } from "../9-types-export";
+import { type ExportFormat, type ExportScope, type ExportSettings, isOpenExportDialogAtom } from "../9-types-export";
+import { loadExportSettings, saveExportSettings } from "./4-export-local-storage";
 
-/** Object atom whose setter merges a partial update. */
-function patchableAtom<T extends object>(initial: T) {
-    const baseAtom = atom(initial);
+// Settings of the dialog. Every change is saved, so they survive a restart.
+
+const settingsAtom = atom<ExportSettings>(loadExportSettings());
+
+const updateSettingsAtom = atom(null, (get, set, patch: Partial<ExportSettings>) => {
+    const next = { ...get(settingsAtom), ...patch };
+    set(settingsAtom, next);
+    saveExportSettings(next);
+});
+
+export const exportFormatAtom = atom(
+    (get) => get(settingsAtom).format,
+    (_get, set, format: ExportFormat) => set(updateSettingsAtom, { format }),
+);
+
+export const exportScopeAtom = atom(
+    (get) => get(settingsAtom).scope,
+    (_get, set, scope: ExportScope) => set(updateSettingsAtom, { scope }),
+);
+
+/** Options of one group. The setter merges a partial update. */
+function optionsAtom<K extends 'gif' | 'webp' | 'sprite'>(group: K) {
     return atom(
-        (get) => get(baseAtom),
-        (get, set, patch: Partial<T>) => set(baseAtom, { ...get(baseAtom), ...patch }),
+        (get) => get(settingsAtom)[group],
+        (get, set, patch: Partial<ExportSettings[K]>) => set(updateSettingsAtom, { [group]: { ...get(settingsAtom)[group], ...patch } }),
     );
 }
 
-export const exportFormatAtom = atom<ExportFormat>('png');
-export const exportScopeAtom = atom<ExportScope>('all');
-
-export const exportGifOptionsAtom = patchableAtom<GifOptions>({
-    loopMode: 'forever',
-    loopCount: 3,
-    overrideDelay: false,
-    delayMs: 100,
-    colors: 256,
-    dither: 'floyd-steinberg',
-    scale: 1,
-    transparent: true,
-    matteColor: '#ffffff',
-});
-
-export const exportWebpOptionsAtom = patchableAtom<WebpOptions>({
-    mode: 'animation',
-    stillFormat: 'webp',
-    quality: 90,
-});
-
-export const exportSpriteOptionsAtom = patchableAtom<SpriteOptions>({
-    gridMode: 'auto',
-    count: 4,
-    padding: 0,
-    spacing: 0,
-    saveJson: true,
-});
+export const exportGifOptionsAtom = optionsAtom('gif');
+export const exportWebpOptionsAtom = optionsAtom('webp');
+export const exportSpriteOptionsAtom = optionsAtom('sprite');
 
 //---------------------------------------------------------------------------
 // Frame selection. It belongs to one sequence of one document: switching to

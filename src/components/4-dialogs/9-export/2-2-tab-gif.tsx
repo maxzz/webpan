@@ -1,6 +1,6 @@
 import { useAtom } from "jotai";
 import { exportGifOptionsAtom } from "./export-state/0-export-atoms";
-import { type GifDither, type GifLoopMode } from "./9-types-export";
+import { EXPORT_LIMITS, GIF_COLORS, GIF_SCALES, type GifDither, type GifLoopMode } from "./9-types-export";
 import { ColorRow, NumberRow, type SelectItems, SelectRow, SubHeader, SwitchRow } from "./8-export-controls";
 
 export function Tab_Gif() {
@@ -15,8 +15,7 @@ export function Tab_Gif() {
                     label="Loop count"
                     tip="Written to the file as its loop count. Some players treat it as the number of plays, others as repeats after the first play."
                     value={options.loopCount}
-                    min={1}
-                    max={65535}
+                    {...EXPORT_LIMITS.loopCount}
                     onChange={(loopCount) => patch({ loopCount })}
                 />
             )}
@@ -31,8 +30,7 @@ export function Tab_Gif() {
                     label="Frame delay, ms"
                     tip="GIF stores delays in steps of 10 ms. Delays below 20 ms are slowed down by browsers, so 20 ms is the minimum."
                     value={options.delayMs}
-                    min={20}
-                    max={60000}
+                    {...EXPORT_LIMITS.delayMs}
                     onChange={(delayMs) => patch({ delayMs })}
                 />
             )}
@@ -70,15 +68,9 @@ const LOOP_ITEMS: SelectItems<GifLoopMode> = [
     ["Custom count", 'count'],
 ];
 
-const SCALE_ITEMS: SelectItems<number> = [
-    ["0.5x", 0.5],
-    ["1x", 1],
-    ["2x", 2],
-    ["3x", 3],
-    ["4x", 4],
-];
+const SCALE_ITEMS: SelectItems<number> = GIF_SCALES.map((n) => [`${n}x`, n] as const);
 
-const COLOR_ITEMS: SelectItems<number> = [256, 128, 64, 32, 16].map((n) => [String(n), n] as const);
+const COLOR_ITEMS: SelectItems<number> = GIF_COLORS.map((n) => [String(n), n] as const);
 
 const DITHER_ITEMS: SelectItems<GifDither> = [
     ["Diffusion", 'floyd-steinberg'],
