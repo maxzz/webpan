@@ -55,10 +55,25 @@ function ExportBody() {
                 aria-label="Export format"
             />
 
-            <div className="px-4 py-3 min-w-0 min-h-0 overflow-y-auto flex-1">
-                <CommonSection />
-                <Panel />
+            <div className="min-w-0 min-h-0 flex-1 flex flex-col">
+                <div className="px-4 py-3 min-h-0 overflow-y-auto flex-1">
+                    <CommonSection />
+                    <Panel />
+                </div>
+                <TabActions />
             </div>
+        </div>
+    );
+}
+
+/** Export without closing. Lives in each tab, under its settings. */
+function TabActions() {
+    const canEmit = useAtomValue(exportCanEmitAtom);
+    const runExport = useSetAtom(runExportAtom);
+
+    return (
+        <div className="px-4 py-3 border-t flex justify-end">
+            <Button variant="outline" size="sm" disabled={!canEmit} onClick={() => void runExport({ closeAfter: false })}>Export</Button>
         </div>
     );
 }
@@ -77,7 +92,6 @@ function ExportFooter() {
                 {progress !== null ? `Exporting… ${Math.round(progress * 100)}%` : problem ?? summary}
             </span>
             <Button variant="outline" size="sm" onClick={close}>Cancel</Button>
-            <Button variant="outline" size="sm" disabled={!canEmit} onClick={() => void runExport({ closeAfter: false })}>Export</Button>
             <Button size="sm" disabled={!canEmit} onClick={() => void runExport({ closeAfter: true })}>Export and Close</Button>
         </div>
     );
