@@ -1,5 +1,5 @@
 import { type KeyboardEvent, type ReactNode, useId, useRef } from "react"; // 10.17.26
-import { LayoutGroup, motion } from "motion/react";
+import { LayoutGroup, type Transition, motion } from "motion/react";
 import { cn } from "@/utils/classnames";
 
 export type TabSelectItem<T extends string> = {
@@ -11,13 +11,14 @@ export type TabSelectItem<T extends string> = {
 const highlightTransition = { type: "spring", bounce: 0.2, visualDuration: 0.3 } as const;
 
 /** Selectable tabs. The active item's background slides to the next selection. */
-export function TabSelect<T extends string>({ items, value, onValueChange, orientation = "vertical", className, itemClassName, "aria-label": ariaLabel }: {
+export function TabSelect<T extends string>({ items, value, onValueChange, orientation = "vertical", className, itemClassName, transition = highlightTransition, "aria-label": ariaLabel }: {
     items: readonly TabSelectItem<T>[];
     value: T;
     onValueChange: (value: T) => void;
     orientation?: "vertical" | "horizontal";
     className?: string;
     itemClassName?: string;
+    transition?: Transition; // Movement of the highlight
     "aria-label"?: string;
 }) {
     const groupId = useId();
@@ -87,7 +88,7 @@ export function TabSelect<T extends string>({ items, value, onValueChange, orien
                                         style={{ borderRadius: "var(--radius-md)" }}
                                         layoutId={`${groupId}-highlight`}
                                         initial={false}
-                                        transition={highlightTransition}
+                                        transition={transition}
                                         aria-hidden
                                     />
                                 )}
