@@ -13,7 +13,7 @@ import { isOpenOptionsDialogAtom } from "@/components/4-dialogs/8-3-options/9-ty
 import { activeDocumentAtom, activeSequenceAtom } from "@/components/2-main/editor/1-store/0-documents-atoms";
 import { exportAllFramesAtom, exportCurrentFrameAtom } from "@/components/2-main/editor/1-store/3-export-atoms";
 
-/** Application menu bar: open, save, and options commands. */
+/** Application menu bar (rendered inside the header): open, save, and options commands. */
 export function AppMenu() {
     const doc = useAtomValue(activeDocumentAtom);
     const sequence = useAtomValue(activeSequenceAtom);
@@ -27,8 +27,7 @@ export function AppMenu() {
     const saveDisabled = !!doc?.fallbackUrl || frameCount === 0;
 
     return (
-        <div className="shrink-0 px-2 py-0.5 bg-background border-b border-border">
-            <Menubar className="p-0 h-7 bg-transparent border-0 rounded-none">
+        <Menubar className="p-0 h-7 bg-transparent border-0 rounded-none">
                 <MenubarMenu>
                     <MenubarTrigger>File</MenubarTrigger>
                     <MenubarContent>
@@ -56,7 +55,6 @@ export function AppMenu() {
                         </MenubarItem>
                     </MenubarContent>
                 </MenubarMenu>
-            </Menubar>
-        </div>
+        </Menubar>
     );
 }
