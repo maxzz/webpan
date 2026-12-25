@@ -41,4 +41,5 @@ export interface SpriteOptions {
     count: number;   // Number of columns or rows, depending on gridMode
     padding: number; // Around the whole sheet, px
     spacing: number; // Between cells, px
+    saveJson: boolean; // Save a ZIP with the sheet and its PixiJS-compatible JSON
 }

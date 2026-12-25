@@ -1,7 +1,7 @@
 import { useAtom } from "jotai";
 import { exportSpriteOptionsAtom, exportWebpOptionsAtom } from "./export-state/0-export-atoms";
 import { type SpriteGridMode, type StillFormat, type WebpMode, type WebpQuality } from "./9-types-export";
-import { NumberRow, type SelectItems, SelectRow, SubHeader } from "./8-export-controls";
+import { NumberRow, type SelectItems, SelectRow, SubHeader, SwitchRow } from "./8-export-controls";
 
 export function Tab_Webp() {
     const [{ mode, stillFormat, quality }, patch] = useAtom(exportWebpOptionsAtom);
@@ -34,9 +34,16 @@ export function Tab_Webp() {
 }
 
 function SpriteSection() {
-    const [{ gridMode, count, padding, spacing }, patch] = useAtom(exportSpriteOptionsAtom);
+    const [{ gridMode, count, padding, spacing, saveJson }, patch] = useAtom(exportSpriteOptionsAtom);
 
     return (<>
+        <SwitchRow
+            label="Save JSON file"
+            tip="Saves a ZIP archive with the sprite and a JSON file listing the position, name and duration (ms) of every frame. The JSON uses the TexturePacker (JSON Hash) format, which PixiJS and many other libraries can load."
+            checked={saveJson}
+            onChange={(next) => patch({ saveJson: next })}
+        />
+
         <SubHeader>Sprite layout</SubHeader>
         <SelectRow label="Grid" items={GRID_ITEMS} value={gridMode} onChange={(next) => patch({ gridMode: next })} />
         {gridMode !== 'auto' && (

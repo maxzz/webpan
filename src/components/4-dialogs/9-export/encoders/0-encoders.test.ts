@@ -3,6 +3,8 @@ import { decodeGifBytes } from "@/components/2-main/editor/3-decode/4-gif-decode
 import { spriteLayout } from "./1-sprite-layout";
 import { createGifWriter, toGifDelays, type GifWriterOptions } from "./2-gif-encoder";
 import { fixWebpAnimation } from "./3-webp-header";
+import { spriteJson } from "./7-sprite-json";
+import { parsePixiSheet } from "@/components/2-main/editor/0-model/1-pixi-json";
 
 const R = [255, 0, 0, 255];
 const G = [0, 255, 0, 255];
@@ -30,6 +32,34 @@ describe("spriteLayout", () => {
     it("derives columns from rows and never exceeds the frame count", () => {
         expect(spriteLayout(10, { w: 1, h: 1 }, { ...options, gridMode: 'rows', count: 2 })).toMatchObject({ columns: 5, rows: 2 });
         expect(spriteLayout(3, { w: 1, h: 1 }, { ...options, gridMode: 'columns', count: 50 })).toMatchObject({ columns: 3, rows: 1 });
+    });
+});
+
+describe("spriteJson", () => {
+    const cell = { w: 10, h: 8 };
+    const build = (names: string[]) => spriteJson({
+        frames: names.map((name, i) => ({ name, durationMs: 40 + i })),
+        cell,
+        layout: spriteLayout(names.length, cell, { gridMode: 'columns', count: 2, padding: 1, spacing: 2 }),
+        imageName: 'sheet.webp',
+        animationName: 'walk',
+    });
+
+    it("describes every cell with its name and duration, and can be read back by the app", () => {
+        const json = build(['a.png', 'b.png', 'c.png']);
+        expect(json.frames['b.png']).toMatchObject({ frame: { x: 13, y: 1, w: 10, h: 8 }, duration: 41 });
+        expect(json.animations).toEqual({ walk: ['a.png', 'b.png', 'c.png'] });
+
+        const sheet = parsePixiSheet(JSON.parse(JSON.stringify(json)));
+        expect(sheet).toMatchObject({ metaImage: 'sheet.webp', metaSize: { w: 24, h: 20 } });
+        expect(sheet.frames.map((f) => f.name)).toEqual(['a.png', 'b.png', 'c.png']);
+    });
+
+    it("keeps every frame, in order, when names repeat or are plain numbers", () => {
+        const json = build(['a.png', 'a.png', 'a_2.png', '10', '2']);
+        const names = ['a.png', 'a_2.png', 'a_2_2.png', 'frame_10', 'frame_2'];
+        expect(Object.keys(json.frames)).toEqual(names);
+        expect(json.animations.walk).toEqual(names);
     });
 });
 

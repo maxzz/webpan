@@ -14,7 +14,7 @@ export function maxFrameSize(frames: readonly { width: number; height: number; }
     return frames.reduce<Size>((max, { width, height }) => ({ w: Math.max(max.w, width), h: Math.max(max.h, height) }), { w: 1, h: 1 });
 }
 
-export function spriteLayout(frameCount: number, cell: Size, { gridMode, count, padding, spacing }: SpriteOptions): SpriteLayout {
+export function spriteLayout(frameCount: number, cell: Size, { gridMode, count, padding, spacing }: Omit<SpriteOptions, 'saveJson'>): SpriteLayout {
     const total = Math.max(1, frameCount);
     const fixed = Math.min(total, Math.max(1, count));
     const columns = gridMode === 'columns' ? fixed

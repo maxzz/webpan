@@ -38,6 +38,7 @@ export const exportSpriteOptionsAtom = patchableAtom<SpriteOptions>({
     count: 4,
     padding: 0,
     spacing: 0,
+    saveJson: true,
 });
 
 //---------------------------------------------------------------------------

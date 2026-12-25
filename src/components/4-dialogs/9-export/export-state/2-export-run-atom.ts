@@ -11,7 +11,8 @@ import { maxFrameSize } from "../encoders/1-sprite-layout";
 import { toGifDelays } from "../encoders/2-gif-encoder";
 import { withEncoder } from "../encoders/5-encode-client";
 import { composeSprite, createFrameRenderer, readRgba, renderView } from "../encoders/6-frame-canvas";
-import { exportGifOptionsAtom, exportWebpOptionsAtom } from "./0-export-atoms";
+import { spriteJson } from "../encoders/7-sprite-json";
+import { exportGifOptionsAtom, exportSpriteOptionsAtom, exportWebpOptionsAtom } from "./0-export-atoms";
 import { exportCanEmitAtom, exportFileNameAtom, exportFramesAtom, exportOutputAtom, exportProgressAtom, exportSizeAtom, exportSpriteLayoutAtom } from "./1-export-derived-atoms";
 
 interface JobContext {
@@ -114,14 +115,30 @@ async function encodeWebpAnimation({ get, signal, onProgress }: JobContext): Pro
     });
 }
 
+/** One sheet image, or a ZIP with the sheet and its JSON description. */
 async function encodeSprite({ get, signal }: JobContext, still: StillFormat): Promise<Blob> {
+    // Everything is read before the first await, so later changes can't mix into this export.
     const frames = get(exportFramesAtom).map((item) => item.frame);
-    const ctx = composeSprite(frames, maxFrameSize(frames), get(exportSpriteLayoutAtom));
-    if (still === 'png') {
-        return requireBlob(await canvasToPngBlob(ctx.canvas));
-    }
+    const cell = maxFrameSize(frames);
+    const layout = get(exportSpriteLayoutAtom);
+    const { saveJson } = get(exportSpriteOptionsAtom);
     const { quality } = get(exportWebpOptionsAtom);
-    return withEncoder(signal, async (send) => encodeStill(ctx, quality, send));
+    const baseName = get(exportFileNameAtom).replace(/\.[^.]*$/, '');
+    const animationName = get(activeSequenceAtom)!.name;
+
+    const ctx = composeSprite(frames, cell, layout);
+    const image = still === 'png'
+        ? requireBlob(await canvasToPngBlob(ctx.canvas))
+        : await withEncoder(signal, (send) => encodeStill(ctx, quality, send));
+    if (!saveJson) {
+        return image;
+    }
+
+    const imageName = `${baseName}.${still}`;
+    const zip = new JSZip();
+    zip.file(imageName, image);
+    zip.file(`${baseName}.json`, JSON.stringify(spriteJson({ frames, cell, layout, imageName, animationName }), null, 2));
+    return zip.generateAsync({ type: 'blob' });
 }
 
 /** Separate images: one file for a single frame, otherwise a ZIP with a JSON manifest. */

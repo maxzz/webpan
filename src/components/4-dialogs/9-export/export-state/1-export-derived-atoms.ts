@@ -83,7 +83,7 @@ export const exportFileNameAtom = atom((get) => {
     switch (output.kind) {
         case 'gif': return `${base}.gif`;
         case 'webp-animation': return `${base}.webp`;
-        case 'sprite': return `${base}_sprite.${output.still}`;
+        case 'sprite': return `${base}_sprite.${get(exportSpriteOptionsAtom).saveJson ? 'zip' : output.still}`;
         case 'frames': return indices.length === 1
             ? `${base}_frame_${String(indices[0]).padStart(4, '0')}.${output.still}`
             : `${base}_${output.still}.zip`;
