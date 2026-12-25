@@ -6,7 +6,7 @@ todos:
     content: Replace the two File menu export items with a single Export… item in 1-app-menu.tsx
     status: pending
   - id: dialog
-    content: Build the export dialog with format, scope, WebP mode, sprite layout, and GIF options; add its open atom
+    content: Build the export dialog with a left tab list (PNG, GIF, WebP) and per-format settings on the right; add its open atom
     status: pending
   - id: filmstrip-select
     content: Add frame selection (checkboxes/click) for the selected-frames scope
@@ -36,12 +36,13 @@ isProject: false
 
 - `src/components/1-header/1-app-menu.tsx`: remove the two existing export items and add `Export…` (disabled when `saveDisabled`) that sets an open-dialog atom.
 - New dialog under `src/components/4-dialogs/` (e.g. `9-export/`), following the existing `8-3-options` dialog pattern with an `isOpenExportDialogAtom` in a new `9-types-export.ts`.
-- Dialog controls:
-  - Format: PNG, GIF, WebP.
-  - What: current frame, all frames, or selected frames (filmstrip checkboxes).
-  - WebP mode: animation, sprite, or selected frames (each as PNG or WebP).
-  - Sprite layout: columns/rows, padding, spacing.
-  - GIF: loop, delay override, dither, scale, transparency.
+- Dialog layout: a vertical tab list on the left (like the `8-3-options` dialog), one tab per format: PNG, GIF, WebP. The right pane shows only the settings for the selected format, so the GIF options don't clutter the other formats.
+  - Shared at the top of the right pane (or as a small common section): scope (current frame, all frames, selected frames via filmstrip checkboxes) and the output file name preview.
+  - PNG tab: scope only (plus scale if wanted later; not in the current decisions).
+  - GIF tab: loop count, frame delay override, dither/color quality, scale factor, transparent background toggle. Timing defaults to per-frame durations.
+  - WebP tab: mode switch (animation, sprite, or selected frames), each saved as PNG or WebP. Sprite mode shows columns/rows, padding, spacing. Animation mode uses per-frame durations.
+  - Each tab keeps its own settings in state so switching tabs does not reset them.
+- Reuse the existing options dialog components for the tab list and layout where practical (e.g. `src/components/4-dialogs/8-3-options/`).
 - Export logic in `src/components/2-main/editor/1-store/3-export-atoms.ts`:
   - Reuse `frameToPngBlob(frame, compositedFramesAtom)` for PNG frames.
   - Add a canvas-based sprite compositor for grid layout.
