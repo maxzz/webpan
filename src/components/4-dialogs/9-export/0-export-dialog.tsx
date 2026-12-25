@@ -77,7 +77,8 @@ function ExportFooter() {
                 {progress !== null ? `Exporting… ${Math.round(progress * 100)}%` : problem ?? summary}
             </span>
             <Button variant="outline" size="sm" onClick={close}>Cancel</Button>
-            <Button size="sm" disabled={!canEmit} onClick={() => void runExport()}>Export…</Button>
+            <Button variant="outline" size="sm" disabled={!canEmit} onClick={() => void runExport({ closeAfter: false })}>Export</Button>
+            <Button size="sm" disabled={!canEmit} onClick={() => void runExport({ closeAfter: true })}>Export and Close</Button>
         </div>
     );
 }
