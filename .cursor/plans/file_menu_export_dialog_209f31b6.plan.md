@@ -4,22 +4,22 @@ overview: Replace the File menu's "Save as PNG…" and "Save frames as ZIP…" i
 todos:
   - id: menu
     content: Replace the two File menu export items with a single Export… item in 1-app-menu.tsx
-    status: pending
+    status: completed
   - id: dialog
     content: Build the export dialog with a left tab list (PNG, GIF, WebP) and per-format settings on the right; add its open atom
-    status: pending
+    status: completed
   - id: filmstrip-select
     content: Add frame selection (checkboxes/click) for the selected-frames scope
-    status: pending
+    status: completed
   - id: encoders
     content: Add GIF and animated WebP encoders (new dependency) and sprite compositor in 3-export-atoms.ts
-    status: pending
+    status: completed
   - id: save
     content: Wire output through saveBlobWithPicker with correct mime types and extensions
-    status: pending
+    status: completed
   - id: verify
     content: Test each format/mode on a multi-frame doc; run tsc and lint
-    status: pending
+    status: completed
 isProject: false
 ---
 
