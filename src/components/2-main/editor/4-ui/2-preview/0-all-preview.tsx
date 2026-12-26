@@ -7,6 +7,7 @@ import { useResizeObserver } from "@/utils/util-hooks";
 import { appSettings } from "@/store/1-ui-settings";
 import { Label } from "@/ui/shadcn/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/shadcn/select";
+
 import { type GroupingMode } from "../../0-model/0-types";
 import { activeDocumentAtom, activeSequenceAtom, regroupActiveDocumentAtom } from "../../1-store/0-documents-atoms";
 import { activePlaybackAtom, compositedFramesAtom, selectSequenceAtom, togglePlayAtom } from "../../1-store/1-player-atoms";
@@ -100,14 +101,11 @@ export function Panel_Preview() {
 
                     {(doc.kind === 'sprite-json' || doc.kind === 'sequence') && (
                         <div className="flex items-center gap-2">
-                            <Label className="text-xs" htmlFor="editor-grouping-select">Grouping</Label>
-                            <Select
-                                value={doc.groupingMode}
-                                onValueChange={(value) => {
-                                    regroup(value as GroupingMode);
-                                    selectSequence('seq-0');
-                                }}
-                            >
+                            <Label className="text-xs" htmlFor="editor-grouping-select">
+                                Grouping
+                            </Label>
+
+                            <Select value={doc.groupingMode} onValueChange={(value) => { regroup(value as GroupingMode); selectSequence('seq-0'); }}>
                                 <SelectTrigger id="editor-grouping-select" size="sm" className="min-w-44">
                                     <SelectValue />
                                 </SelectTrigger>
@@ -128,25 +126,23 @@ export function Panel_Preview() {
             )}
 
             <div
-                data-guides-root
                 className="flex-1 min-h-0 grid"
+                data-guides-root
                 style={{
                     gridTemplateColumns: rulers ? `${RULER_SIZE}px minmax(0,1fr)` : "minmax(0,1fr)",
                     gridTemplateRows: rulers || showGuideStrip ? `${RULER_SIZE}px minmax(0,1fr)` : "minmax(0,1fr)",
                 }}
             >
-                {rulers && (
-                    <>
-                        <GuidesCornerButton />
-                        <div className="relative min-w-0 h-full">
-                            <PreviewRulerX layout={rulers} />
-                            <div className="absolute top-0 left-0 z-10">
-                                <GuidesVisibilityButton />
-                            </div>
+                {rulers && (<>
+                    <GuidesCornerButton />
+                    <div className="relative min-w-0 h-full">
+                        <PreviewRulerX layout={rulers} />
+                        <div className="absolute top-0 left-0 z-10">
+                            <GuidesVisibilityButton />
                         </div>
-                        <PreviewRulerY layout={rulers} />
-                    </>
-                )}
+                    </div>
+                    <PreviewRulerY layout={rulers} />
+                </>)}
 
                 {showGuideStrip && (
                     <div className="col-span-full">
