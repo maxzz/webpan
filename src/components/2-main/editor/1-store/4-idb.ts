@@ -179,3 +179,11 @@ export async function idbPutFsMeta(key: FsMetaKey, handle: FileSystemHandle): Pr
     const db = await openDb();
     await requestToPromise(db.transaction(FS_META_STORE, 'readwrite').objectStore(FS_META_STORE).put({ key, handle } satisfies FsMetaEntry));
 }
+
+export async function idbDeleteFsMeta(key: FsMetaKey): Promise<void> {
+    const db = await openDb();
+    if (!db.objectStoreNames.contains(FS_META_STORE)) {
+        return;
+    }
+    await requestToPromise(db.transaction(FS_META_STORE, 'readwrite').objectStore(FS_META_STORE).delete(key));
+}

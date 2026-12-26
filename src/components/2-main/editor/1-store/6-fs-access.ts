@@ -3,8 +3,8 @@
 // same names can be reused when saving, and so granted access can be restored
 // from IndexedDB after a restart.
 
-import { directoryOpen, fileOpen, fileSave, supported, type FileWithDirectoryAndFileHandle, type FileWithHandle } from "browser-fs-access";
-import { idbGetFsMeta, idbPutFsMeta, type FsMetaKey } from "./4-idb";
+import { directoryOpen, directoryOpenLegacy, fileOpen, fileOpenLegacy, fileSave, supported, type FileWithDirectoryAndFileHandle, type FileWithHandle } from "browser-fs-access";
+import { idbDeleteFsMeta, idbGetFsMeta, idbPutFsMeta, type FsMetaKey } from "./4-idb";
 
 export const FS_OPEN_EXTENSIONS = ['.gif', '.webp', '.png', '.jpg', '.jpeg', '.avif', '.bmp', '.json'] as const;
 export const FS_OPEN_MIME_TYPES = ['image/gif', 'image/webp', 'image/png', 'image/jpeg', 'image/avif', 'image/bmp', 'application/json'] as const;
@@ -44,13 +44,34 @@ let lastDirectoryHandle: FileSystemDirectoryHandle | null = null;
 let lastPngSaveHandle: FileSystemFileHandle | null = null;
 let lastZipSaveHandle: FileSystemFileHandle | null = null;
 let fsMetaLoaded = false;
+// Cursor/Electron can show the File System Access picker, then deny getFile().
+// Prefer the legacy <input type="file"> path there so Open files still works.
+let preferLegacyOpen = !supported || isEmbeddedElectron();
 
 export function isAbortError(error: unknown): boolean {
     return error instanceof DOMException && error.name === 'AbortError';
 }
 
 export function fileSystemAccessSupported(): boolean {
-    return supported;
+    return supported && !preferLegacyOpen;
+}
+
+function isEmbeddedElectron(): boolean {
+    return typeof navigator !== 'undefined' && /\bElectron\b/i.test(navigator.userAgent);
+}
+
+function isHandleReadDenied(error: unknown): boolean {
+    if (!(error instanceof DOMException)) {
+        return false;
+    }
+    if (error.name !== 'NotAllowedError' && error.name !== 'SecurityError') {
+        return false;
+    }
+    return /getFile|FileSystemFileHandle|not allowed by the user agent/i.test(error.message);
+}
+
+function isStartInError(error: unknown): boolean {
+    return error instanceof Error && /startIn/i.test(error.message);
 }
 
 export function getFileHandle(file: File): FileSystemFileHandle | undefined {
@@ -84,7 +105,12 @@ export async function loadPersistedFsMeta(): Promise<void> {
             idbGetFsMeta('save-zip'),
         ]);
         if (directory?.kind === 'directory') {
-            lastDirectoryHandle = directory as FileSystemDirectoryHandle;
+            if (await isBucketFileSystemHandle(directory)) {
+                lastDirectoryHandle = null;
+                await idbDeleteFsMeta('last-directory').catch(() => undefined);
+            } else {
+                lastDirectoryHandle = directory as FileSystemDirectoryHandle;
+            }
         }
         if (png?.kind === 'file') {
             lastPngSaveHandle = png as FileSystemFileHandle;
@@ -100,11 +126,32 @@ export async function loadPersistedFsMeta(): Promise<void> {
 //---------------------------------------------------------------------------
 
 export async function rememberDirectoryHandle(handle: FileSystemDirectoryHandle | null | undefined): Promise<void> {
-    if (!handle) {
+    if (!handle || await isBucketFileSystemHandle(handle)) {
         return;
     }
     lastDirectoryHandle = handle;
     await idbPutFsMeta('last-directory', handle).catch(() => undefined);
+}
+
+async function isBucketFileSystemHandle(handle: FileSystemHandle): Promise<boolean> {
+    if (typeof navigator === 'undefined' || typeof navigator.storage?.getDirectory !== 'function') {
+        return false;
+    }
+    try {
+        const root = await navigator.storage.getDirectory();
+        if (await handle.isSameEntry(root)) {
+            return true;
+        }
+        const resolve = (root as FileSystemDirectoryHandle & {
+            resolve?: (possibleDescendant: FileSystemHandle) => Promise<string[] | null>;
+        }).resolve;
+        if (typeof resolve === 'function') {
+            return (await resolve.call(root, handle)) !== null;
+        }
+    } catch {
+        return false;
+    }
+    return false;
 }
 
 async function rememberSaveHandle(key: FsMetaKey, handle: FileSystemFileHandle | null): Promise<void> {
@@ -173,10 +220,62 @@ async function withOptionalStartIn<T>(startIn: FileSystemHandle | undefined, run
     try {
         return await run(startIn);
     } catch (error) {
-        if (!startIn || isAbortError(error)) {
+        // Only retry when startIn itself prevented the picker from opening.
+        // Retrying after a completed pick reopens the dialog, which is the
+        // "Open files" double-prompt the user sees when getFile() is denied.
+        if (!startIn || isAbortError(error) || !isStartInError(error)) {
             throw error;
         }
         return await run(undefined);
+    }
+}
+
+function fileOpenOptions(startIn?: FileSystemHandle) {
+    return {
+        description: 'Animations, images, and Pixi JSON',
+        mimeTypes: [...FS_OPEN_MIME_TYPES],
+        extensions: [...FS_OPEN_EXTENSIONS],
+        multiple: true as const,
+        id: PICKER_ID_FILES,
+        startIn,
+    };
+}
+
+async function openFilesOnce(startIn?: FileSystemHandle): Promise<AccessibleFile[]> {
+    const options = fileOpenOptions(startIn);
+    if (preferLegacyOpen) {
+        return asFileList(await fileOpenLegacy(options));
+    }
+    try {
+        return asFileList(await fileOpen(options));
+    } catch (error) {
+        if (isAbortError(error) || !isHandleReadDenied(error)) {
+            throw error;
+        }
+        preferLegacyOpen = true;
+        return asFileList(await fileOpenLegacy(options));
+    }
+}
+
+async function openFolderOnce(startIn?: FileSystemHandle): Promise<FileWithHandle[] | FileSystemDirectoryHandle[]> {
+    const options = {
+        recursive: true as const,
+        mode: 'read' as const,
+        id: PICKER_ID_FOLDER,
+        startIn,
+        skipDirectory: skipHiddenDirectory,
+    };
+    if (preferLegacyOpen) {
+        return await directoryOpenLegacy(options);
+    }
+    try {
+        return await directoryOpen(options);
+    } catch (error) {
+        if (isAbortError(error) || !isHandleReadDenied(error)) {
+            throw error;
+        }
+        preferLegacyOpen = true;
+        return await directoryOpenLegacy(options);
     }
 }
 
@@ -198,17 +297,7 @@ function isDirectoryHandle(value: unknown): value is FileSystemDirectoryHandle {
 export async function openFilesWithPicker(): Promise<AccessibleFile[]> {
     void loadPersistedFsMeta();
 
-    const files = asFileList(await withOptionalStartIn(
-        pickerStartIn(),
-        (startIn) => fileOpen({
-            description: 'Animations, images, and Pixi JSON',
-            mimeTypes: [...FS_OPEN_MIME_TYPES],
-            extensions: [...FS_OPEN_EXTENSIONS],
-            multiple: true,
-            id: PICKER_ID_FILES,
-            startIn,
-        })
-    ));
+    const files = await withOptionalStartIn(pickerStartIn(), (startIn) => openFilesOnce(startIn));
 
     const directory = files.map(getDirectoryHandle).find(Boolean);
     await rememberDirectoryHandle(directory);
@@ -218,16 +307,7 @@ export async function openFilesWithPicker(): Promise<AccessibleFile[]> {
 /** Open a folder through browser-fs-access and return every nested file, with handles attached. */
 export async function openFolderWithPicker(): Promise<AccessibleFile[]> {
     void loadPersistedFsMeta();
-    const opened = await withOptionalStartIn(
-        pickerStartIn(),
-        (startIn) => directoryOpen({
-            recursive: true,
-            mode: 'read',
-            id: PICKER_ID_FOLDER,
-            startIn,
-            skipDirectory: skipHiddenDirectory,
-        })
-    );
+    const opened = await withOptionalStartIn(pickerStartIn(), (startIn) => openFolderOnce(startIn));
 
     if (opened.length === 1 && isDirectoryHandle(opened[0])) {
         await rememberDirectoryHandle(opened[0]);
@@ -276,12 +356,24 @@ export async function collectDroppedFiles(dataTransfer: DataTransfer): Promise<C
     for (const item of pending) {
         const handle = item.handlePromise ? await item.handlePromise.catch(() => null) : null;
         if (handle?.kind === 'file') {
-            files.push(await fileFromHandle(handle as FileSystemFileHandle));
+            try {
+                files.push(await fileFromHandle(handle as FileSystemFileHandle));
+            } catch {
+                if (item.fallbackFile) {
+                    files.push(item.fallbackFile);
+                }
+            }
             continue;
         }
         if (handle?.kind === 'directory') {
             directories.push(handle as FileSystemDirectoryHandle);
-            await collectFilesFromDirectoryHandle(handle as FileSystemDirectoryHandle, files, handle.name);
+            try {
+                await collectFilesFromDirectoryHandle(handle as FileSystemDirectoryHandle, files, handle.name);
+            } catch {
+                if (item.fallbackFile) {
+                    files.push(item.fallbackFile);
+                }
+            }
             continue;
         }
         if (item.entry) {
