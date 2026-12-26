@@ -76,8 +76,10 @@ function ExportFooter() {
             <span className="mr-auto min-w-0 text-muted-foreground" role="status">
                 {progress !== null ? `Exporting… ${Math.round(progress * 100)}%` : problem ?? summary}
             </span>
+
+            <Button size="sm" disabled={!canEmit} onClick={() => void runExport({ closeAfter: true })}>Export and Close</Button>
+            <Button variant="outline" size="sm" disabled={!canEmit} onClick={() => void runExport({ closeAfter: false })}>Export</Button>
             <Button variant="outline" size="sm" onClick={close}>Cancel</Button>
-            <Button size="sm" disabled={!canEmit} onClick={() => void runExport()}>Export…</Button>
         </div>
     );
 }

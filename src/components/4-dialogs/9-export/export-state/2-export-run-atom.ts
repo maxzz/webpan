@@ -23,7 +23,8 @@ interface JobContext {
 
 const abortControllerAtom = atom<AbortController | null>(null);
 
-export const runExportAtom = atom(null, async (get, set) => {
+/** `closeAfter` closes the dialog once the file is saved; otherwise it stays open for another export. */
+export const runExportAtom = atom(null, async (get, set, { closeAfter }: { closeAfter: boolean; }) => {
     if (!get(exportCanEmitAtom)) {
         return;
     }
@@ -39,7 +40,9 @@ export const runExportAtom = atom(null, async (get, set) => {
     try {
         await saveBlobWithPicker({ blob, fileName, ...fileTypeOf(fileName) });
         notice.success(`Exported ${fileName}`);
-        set(isOpenExportDialogAtom, false);
+        if (closeAfter) {
+            set(isOpenExportDialogAtom, false);
+        }
     } catch (e) {
         if (!isAbortError(e)) {
             notice.error(`Failed to export: ${e instanceof Error ? e.message : String(e)}`);
