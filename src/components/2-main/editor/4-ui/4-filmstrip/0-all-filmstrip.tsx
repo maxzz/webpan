@@ -18,7 +18,9 @@ export function Panel_Filmstrip() {
 
     if (!sequence || sequence.frames.length === 0) {
         return (
-            <div className="size-full text-xs text-muted-foreground grid place-items-center">No frames</div>
+            <div className="size-full text-xs text-muted-foreground grid place-items-center">
+                No frames
+            </div>
         );
     }
 
@@ -60,7 +62,7 @@ function CompositedToggle() {
     const sequence = useAtomValue(activeSequenceAtom);
     const composited = useAtomValue(compositedFramesAtom);
     const setComposited = useSetAtom(compositedFramesAtom);
-    
+
     const hasPatches = sequence?.frames.some((f) => f.patchCanvas) ?? false;
     if (!hasPatches) {
         return null;

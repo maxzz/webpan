@@ -11,20 +11,26 @@ import { notice } from "@/ui/local-ui/7-toaster";
 export const documentsAtom = atom<PlayerDocument[]>([]);
 export const activeDocumentIdAtom = atom<string | null>(null);
 
-export const activeDocumentAtom = atom((get) => {
-    const id = get(activeDocumentIdAtom);
-    return get(documentsAtom).find((doc) => doc.id === id) ?? get(documentsAtom)[0] ?? null;
-});
-
-export const activeSequenceAtom = atom<Sequence | null>((get) => {
-    const doc = get(activeDocumentAtom);
-    if (!doc) {
-        return null;
+export const activeDocumentAtom = atom(
+    (get) => {
+        const id = get(activeDocumentIdAtom);
+        return get(documentsAtom).find((doc) => doc.id === id) ?? get(documentsAtom)[0] ?? null;
     }
-    return doc.sequences.find((s) => s.id === doc.activeSequenceId) ?? doc.sequences[0] ?? null;
-});
+);
 
-export const hasDocumentsAtom = atom((get) => get(documentsAtom).length > 0);
+export const activeSequenceAtom = atom<Sequence | null>(
+    (get) => {
+        const doc = get(activeDocumentAtom);
+        if (!doc) {
+            return null;
+        }
+        return doc.sequences.find((s) => s.id === doc.activeSequenceId) ?? doc.sequences[0] ?? null;
+    }
+);
+
+export const hasDocumentsAtom = atom(
+    (get) => get(documentsAtom).length > 0
+);
 
 // ---------------------------------------------------------------------------
 
@@ -33,7 +39,7 @@ export type AddDocumentsDestination = 'newTab' | 'replace';
 /** Insert built documents (append for newTab; swap the active doc for replace). */
 export const addDocumentsAtom = atom(
     null,
-    (get, set, { docs, destination }: { docs: PlayerDocument[]; destination: AddDocumentsDestination }) => {
+    (get, set, { docs, destination }: { docs: PlayerDocument[]; destination: AddDocumentsDestination; }) => {
         if (docs.length === 0) {
             return;
         }
@@ -53,9 +59,11 @@ export const addDocumentsAtom = atom(
             return;
         }
         const maxOrder = current.reduce((max, d) => Math.max(max, d.stored.order), -1);
-        docs.forEach((doc, i) => {
-            doc.stored = { ...doc.stored, order: maxOrder + 1 + i };
-        });
+        docs.forEach(
+            (doc, i) => {
+                doc.stored = { ...doc.stored, order: maxOrder + 1 + i };
+            }
+        );
         set(documentsAtom, [...current, ...docs]);
         set(activeDocumentIdAtom, docs[0]!.id);
     },
@@ -83,9 +91,11 @@ export const closeDocumentAtom = atom(null, (get, set, id: string) => {
 
 export const setActiveSequenceInDocAtom = atom(null, (get, set, sequenceId: string) => {
     const id = get(activeDocumentIdAtom);
-    set(documentsAtom, get(documentsAtom).map((doc) =>
-        doc.id === id ? { ...doc, activeSequenceId: sequenceId, stored: { ...doc.stored, activeSequenceId: sequenceId } } : doc,
-    ));
+    set(documentsAtom,
+        get(documentsAtom).map(
+            (doc) => doc.id === id ? { ...doc, activeSequenceId: sequenceId, stored: { ...doc.stored, activeSequenceId: sequenceId } } : doc,
+        )
+    );
     const doc = get(documentsAtom).find((d) => d.id === id);
     if (doc) {
         void idbPutDocument(doc.stored).catch(() => notice.error('Failed to persist the active sequence.'));
