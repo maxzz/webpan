@@ -1,5 +1,6 @@
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
 import { useAtomValue, useSetAtom } from "jotai";
+import { selectAtom } from "jotai/utils";
 import { ChevronLeft, ChevronRight, Pause, Play, Repeat, SkipBack, SkipForward } from "lucide-react";
 import { Button } from "@/ui/shadcn/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/shadcn/select";
@@ -22,7 +23,7 @@ export function Panel_Navigation() {
     return (
         <div className="shrink-0 px-3 py-3 border-t flex flex-col gap-y-3">
             <div className="flex flex-col gap-1">
-                <FrameTicks frameCount={frameCount} frameIndex={frameIndex} disabled={controlsDisabled} />
+                <FrameTicks frameCount={frameCount} disabled={controlsDisabled} />
                 <Slider
                     value={[frameIndex]}
                     min={0}
@@ -58,7 +59,7 @@ export function Panel_Navigation() {
 
 //---------------------------------------------------------------------------
 
-function FrameTicks({ frameCount, frameIndex, disabled }: { frameCount: number; frameIndex: number; disabled: boolean; }) {
+const FrameTicks = memo(function FrameTicks({ frameCount, disabled }: { frameCount: number; disabled: boolean; }) {
     const ticks = useMemo(() => buildFrameTicks(frameCount), [frameCount]);
     if (frameCount <= 1) {
         return null;
@@ -71,23 +72,36 @@ function FrameTicks({ frameCount, frameIndex, disabled }: { frameCount: number; 
         <div className={cn("relative px-1.5 h-5 select-none pointer-events-none", disabled && "opacity-50")}>
             <div className="relative h-full">
                 {ticks.map(
-                    ({ index, label }) => {
-                        const isCurrent = index === frameIndex;
-                        return (
-                            <div key={index} className="absolute bottom-0 -translate-x-1/2 flex flex-col items-center" style={{ left: `${(index / lastIndex) * 100}%` }}>
-                                {label && (
-                                    <span className={cn("text-[10px] leading-3 tabular-nums", isCurrent ? "text-foreground" : "text-muted-foreground")}>
-                                        {index + 1}
-                                    </span>
-                                )}
-                                <div className={cn("w-px", label ? "h-1.5" : "h-1", isCurrent ? "bg-primary" : "bg-muted-foreground/50")} />
-                            </div>
-                        );
-                    }
+                    ({ index, label }) => (
+                        <FrameTickMark key={index} index={index} label={label} lastIndex={lastIndex} />
+                    )
                 )}
             </div>
         </div>
     );
+});
+
+const FrameTickMark = memo(function FrameTickMark({ index, label, lastIndex }: { index: number; label: boolean; lastIndex: number; }) {
+    const isCurrent = useIsCurrentFrame(index);
+
+    return (
+        <div className="absolute bottom-0 -translate-x-1/2 flex flex-col items-center" style={{ left: `${(index / lastIndex) * 100}%` }}>
+            {label && (
+                <span className={cn("text-[10px] leading-3 tabular-nums", isCurrent ? "text-foreground" : "text-muted-foreground")}>
+                    {index + 1}
+                </span>
+            )}
+            <div className={cn("w-px", label ? "h-1.5" : "h-1", isCurrent ? "bg-primary" : "bg-muted-foreground/50")} />
+        </div>
+    );
+});
+
+function useIsCurrentFrame(index: number): boolean {
+    const isCurrentAtom = useMemo(
+        () => selectAtom(activePlaybackAtom, (playback) => (playback?.frameIndex ?? 0) === index),
+        [index],
+    );
+    return useAtomValue(isCurrentAtom);
 }
 
 type FrameTick = { index: number; label: boolean; };
