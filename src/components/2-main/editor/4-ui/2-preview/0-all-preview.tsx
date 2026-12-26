@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useAtomValue, useSetAtom } from "jotai";
 import { useSnapshot } from "valtio";
 import { motion } from "motion/react";
@@ -44,19 +45,26 @@ export function Panel_Preview() {
         },
     });
 
+    const frame = sequence ? (sequence.frames[playback?.frameIndex ?? 0] ?? sequence.frames[0]) : undefined;
+    const view = frame ? frameView(frame, composited) : null;
+    // Layout measures the drawn canvas, so it only applies when that canvas is shown (not the <img> fallback).
+    // Reuse the layout while the preview box and frame size stay put, so rulers are not rebuilt on frame changes.
+    const canLayout = !!view && !!doc && !doc.fallbackUrl && !frame?.fallbackUrl;
+    const imageWidth = view?.width ?? 0;
+    const imageHeight = view?.height ?? 0;
+    const layout = useMemo(
+        () => canLayout
+            ? computePreviewRulers({ width: box.width, height: box.height }, { width: imageWidth, height: imageHeight })
+            : null,
+        [box.height, box.width, canLayout, imageHeight, imageWidth],
+    );
+
     if (!doc || !sequence) {
         return <div className="size-full text-xs text-muted-foreground grid place-items-center">No document</div>;
     }
 
-    const frame = sequence.frames[playback?.frameIndex ?? 0] ?? sequence.frames[0];
     const showSequenceSelect = doc.sequences.length > 1;
-    const view = frame ? frameView(frame, composited) : null;
     const showRaw = !!frame && !composited && !!frame.patchCanvas;
-
-    // Layout measures the drawn canvas, so it only applies when that canvas is shown (not the <img> fallback).
-    const layout = view && !doc.fallbackUrl && !frame?.fallbackUrl
-        ? computePreviewRulers(box, { width: view.width, height: view.height })
-        : null;
     const rulers = viewSettings.showRulers ? layout : null;
     const showGuideStrip = !!layout && !viewSettings.showRulers && !!guides.showButtons;
     const canTogglePlayback = !doc.fallbackUrl && sequence.frames.length > 1;

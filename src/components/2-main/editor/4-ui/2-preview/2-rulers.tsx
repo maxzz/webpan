@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { memo, useLayoutEffect, useRef, useState } from "react";
 import { classNames } from "@/utils";
 import { RULER_SIZE, type RulerLayout, type RulerTick } from "../../../../4-dialogs/8-3-options/preview-options/1-preview-layout";
 import { ContextMenu, ContextMenuTrigger } from "@/ui/shadcn/context-menu";
@@ -14,7 +14,7 @@ interface LabelPlace {
 }
 
 /** Horizontal ruler along the top edge of the preview cell (same column as the image area). Drag down to add a horizontal guide. */
-export function PreviewRulerX({ layout }: { layout: RulerLayout; }) {
+export const PreviewRulerX = memo(function PreviewRulerX({ layout }: { layout: RulerLayout; }) {
     const handlers = useGuideDragHandlers('horizontal', null, layout);
     const { rulerRef, places } = useRulerLabels(layout, 'x');
 
@@ -34,10 +34,10 @@ export function PreviewRulerX({ layout }: { layout: RulerLayout; }) {
             <GuidesMenuContent target={null} />
         </ContextMenu>
     );
-}
+});
 
 /** Vertical ruler along the left edge of the preview cell (same row as the image area). Drag right to add a vertical guide. */
-export function PreviewRulerY({ layout }: { layout: RulerLayout; }) {
+export const PreviewRulerY = memo(function PreviewRulerY({ layout }: { layout: RulerLayout; }) {
     const handlers = useGuideDragHandlers('vertical', null, layout);
     const { rulerRef, places } = useRulerLabels(layout, 'y');
 
@@ -57,7 +57,7 @@ export function PreviewRulerY({ layout }: { layout: RulerLayout; }) {
             <GuidesMenuContent target={null} />
         </ContextMenu>
     );
-}
+});
 
 function RulerTickX({ tick, layout }: { tick: RulerTick; layout: RulerLayout; }) {
     const length = tickLength(tick.kind);
@@ -121,14 +121,18 @@ function useRulerLabels(layout: RulerLayout, axis: 'x' | 'y') {
     const origin = axis === 'x' ? layout.originX : layout.originY;
     const viewSize = axis === 'x' ? layout.viewWidth : layout.viewHeight;
     const minStart = axis === 'x' ? RULER_SIZE : 0;
+    const majorKey = ticks.filter((tick) => tick.kind === 'major').map((tick) => tick.value).join(',');
+    const ticksRef = useRef(ticks);
+    ticksRef.current = ticks;
 
     useLayoutEffect(() => {
         const ruler = rulerRef.current;
         if (!ruler) {
             return;
         }
-        setPlaces(placeLabels(ruler, ticks, origin, layout.scale, viewSize, minStart, axis));
-    }, [axis, layout.scale, minStart, origin, ticks, viewSize]);
+        const next = placeLabels(ruler, ticksRef.current, origin, layout.scale, viewSize, minStart, axis);
+        setPlaces((prev) => samePlaces(prev, next) ? prev : next);
+    }, [axis, layout.scale, majorKey, minStart, origin, viewSize]);
 
     return { rulerRef, places };
 }
@@ -180,4 +184,17 @@ function labelSize(label: Element | null, axis: 'x' | 'y'): number {
     }
     const rect = label.getBoundingClientRect();
     return axis === 'x' ? rect.width : rect.height;
+}
+
+function samePlaces(prev: Record<number, LabelPlace>, next: Record<number, LabelPlace>): boolean {
+    const prevKeys = Object.keys(prev);
+    const nextKeys = Object.keys(next);
+    if (prevKeys.length !== nextKeys.length) {
+        return false;
+    }
+    return nextKeys.every((key) => {
+        const a = prev[Number(key)];
+        const b = next[Number(key)];
+        return !!a && !!b && a.hidden === b.hidden && a.shift === b.shift;
+    });
 }
