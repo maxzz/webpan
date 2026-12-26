@@ -1,20 +1,21 @@
+import { memo, useCallback, useMemo } from "react";
 import { useAtomValue, useSetAtom } from "jotai";
+import { selectAtom } from "jotai/utils";
 import { motion } from "motion/react";
+import { useSnapshot } from "valtio";
 import { Checkbox } from "@/ui/shadcn/checkbox";
 import { ScrollArea } from "@/ui/shadcn/scroll-area";
 import { classNames } from "@/utils";
 import { type RuntimeFrame } from "../../0-model/0-types";
+import { onionSkinLayers } from "../../0-model/6-onion-skin";
 import { activeSequenceAtom } from "../../1-store/0-documents-atoms";
 import { activePlaybackAtom, compositedFramesAtom, setFrameIndexAtom } from "../../1-store/1-player-atoms";
 import { paintFrameThumbnail } from "../../3-decode/2-frame-thumbs";
-import { useOnionSkinLayers } from "../2-preview/4-onion-skin/a-0-onion-skin-atoms";
+import { activeOnionModeAtom, onionSkinAvailableAtom } from "../2-preview/4-onion-skin/a-0-onion-skin-atoms";
+import { onionSkinSettings } from "../2-preview/4-onion-skin/8-onion-skin-local-storage";
 
 export function Panel_Filmstrip() {
     const sequence = useAtomValue(activeSequenceAtom);
-    const playback = useAtomValue(activePlaybackAtom);
-    const setFrame = useSetAtom(setFrameIndexAtom);
-    const onionLayers = useOnionSkinLayers();
-    const onionIndices = onionLayers.length > 0 ? new Set(onionLayers.map((l) => l.index)) : null;
 
     if (!sequence || sequence.frames.length === 0) {
         return (
@@ -44,10 +45,6 @@ export function Panel_Filmstrip() {
                                 key={frame.id}
                                 frame={frame}
                                 index={index}
-                                isActive={index === (playback?.frameIndex ?? 0)}
-                                isPlaying={playback?.isPlaying ?? false}
-                                isDimmed={!!onionIndices && index !== (playback?.frameIndex ?? 0) && !onionIndices.has(index)}
-                                onSelect={() => setFrame(index)}
                             />
                         )
                     )}
@@ -81,8 +78,22 @@ function CompositedToggle() {
     );
 }
 
-function FilmstripThumb({ frame, index, isActive, isPlaying, isDimmed, onSelect }: { frame: RuntimeFrame; index: number; isActive: boolean; isPlaying: boolean; isDimmed: boolean; onSelect: () => void; }) {
+interface FilmstripThumbVisual {
+    isActive: boolean;
+    isPlaying: boolean;
+    isDimmed: boolean;
+}
+
+// Memoized: a selection change would otherwise re-render every thumbnail.
+const FilmstripThumb = memo(function FilmstripThumb({ frame, index }: { frame: RuntimeFrame; index: number; }) {
     const composited = useAtomValue(compositedFramesAtom);
+    const setFrame = useSetAtom(setFrameIndexAtom);
+    const { isActive, isPlaying, isDimmed } = useFilmstripThumbVisual(index);
+    const paintThumb = useCallback((node: HTMLCanvasElement | null) => {
+        if (node) {
+            paintFrameThumbnail(node, frame, composited);
+        }
+    }, [composited, frame]);
     const rawTitle = !composited && frame.patchCanvas
         ? ` — raw patch ${frame.patchCanvas.width}x${frame.patchCanvas.height} @ (${frame.patchX ?? 0}, ${frame.patchY ?? 0})`
         : '';
@@ -93,7 +104,7 @@ function FilmstripThumb({ frame, index, isActive, isPlaying, isDimmed, onSelect 
                 isActive ? (isPlaying ? "border-transparent bg-primary/10" : "border-primary bg-primary/10") : "border-border hover:bg-muted",
                 isDimmed ? "opacity-35" : frame.fallbackUrl ? "opacity-60" : "",
             )}
-            onClick={onSelect}
+            onClick={() => setFrame(index)}
             type="button"
             title={`${frame.name} (${frame.durationMs} ms)${rawTitle}`}
         >
@@ -113,7 +124,7 @@ function FilmstripThumb({ frame, index, isActive, isPlaying, isDimmed, onSelect 
                 ) : (
                     <canvas
                         className="w-full h-14 object-contain"
-                        ref={(node) => { if (node) paintFrameThumbnail(node, frame, composited); }}
+                        ref={paintThumb}
                         width={152}
                         height={96}
                     />
@@ -125,4 +136,43 @@ function FilmstripThumb({ frame, index, isActive, isPlaying, isDimmed, onSelect 
             </span>
         </button>
     );
+});
+
+/** Playback slice for one thumbnail: selection, play state, and onion-skin dimming. */
+function useFilmstripThumbVisual(index: number): FilmstripThumbVisual {
+    const mode = useAtomValue(activeOnionModeAtom);
+    const available = useAtomValue(onionSkinAvailableAtom);
+    const frameCount = useAtomValue(activeSequenceAtom)?.frames.length ?? 0;
+    const { backwardCount, backwardAll, forwardCount, forwardAll } = useSnapshot(onionSkinSettings);
+
+    const visualAtom = useMemo(
+        () => selectAtom(
+            activePlaybackAtom,
+            (playback): FilmstripThumbVisual => {
+                const frameIndex = playback?.frameIndex ?? 0;
+                const isPlaying = playback?.isPlaying ?? false;
+                const isActive = index === frameIndex;
+                const onionOn = available && !!playback && !isPlaying && mode !== 'off';
+                const isOnion = onionOn && onionSkinLayers(
+                    frameIndex,
+                    frameCount,
+                    mode,
+                    { backwardCount, backwardAll, forwardCount, forwardAll, maxOpacity: 1 },
+                ).some((layer) => layer.index === index);
+                return {
+                    isActive,
+                    isPlaying: isActive && isPlaying,
+                    isDimmed: onionOn && !isActive && !isOnion,
+                };
+            },
+            sameThumbVisual,
+        ),
+        [available, backwardAll, backwardCount, forwardAll, forwardCount, frameCount, index, mode],
+    );
+
+    return useAtomValue(visualAtom);
+}
+
+function sameThumbVisual(a: FilmstripThumbVisual, b: FilmstripThumbVisual): boolean {
+    return a.isActive === b.isActive && a.isPlaying === b.isPlaying && a.isDimmed === b.isDimmed;
 }
