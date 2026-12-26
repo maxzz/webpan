@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useAtomValue, useSetAtom } from "jotai";
 import { useSnapshot } from "valtio";
 import { motion } from "motion/react";
@@ -6,6 +7,7 @@ import { useResizeObserver } from "@/utils/util-hooks";
 import { appSettings } from "@/store/1-ui-settings";
 import { Label } from "@/ui/shadcn/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/shadcn/select";
+
 import { type GroupingMode } from "../../0-model/0-types";
 import { activeDocumentAtom, activeSequenceAtom, regroupActiveDocumentAtom } from "../../1-store/0-documents-atoms";
 import { activePlaybackAtom, compositedFramesAtom, selectSequenceAtom, togglePlayAtom } from "../../1-store/1-player-atoms";
@@ -44,19 +46,26 @@ export function Panel_Preview() {
         },
     });
 
+    const frame = sequence ? (sequence.frames[playback?.frameIndex ?? 0] ?? sequence.frames[0]) : undefined;
+    const view = frame ? frameView(frame, composited) : null;
+    // Layout measures the drawn canvas, so it only applies when that canvas is shown (not the <img> fallback).
+    // Reuse the layout while the preview box and frame size stay put, so rulers are not rebuilt on frame changes.
+    const canLayout = !!view && !!doc && !doc.fallbackUrl && !frame?.fallbackUrl;
+    const imageWidth = view?.width ?? 0;
+    const imageHeight = view?.height ?? 0;
+    const layout = useMemo(
+        () => canLayout
+            ? computePreviewRulers({ width: box.width, height: box.height }, { width: imageWidth, height: imageHeight })
+            : null,
+        [box.height, box.width, canLayout, imageHeight, imageWidth],
+    );
+
     if (!doc || !sequence) {
         return <div className="size-full text-xs text-muted-foreground grid place-items-center">No document</div>;
     }
 
-    const frame = sequence.frames[playback?.frameIndex ?? 0] ?? sequence.frames[0];
     const showSequenceSelect = doc.sequences.length > 1;
-    const view = frame ? frameView(frame, composited) : null;
     const showRaw = !!frame && !composited && !!frame.patchCanvas;
-
-    // Layout measures the drawn canvas, so it only applies when that canvas is shown (not the <img> fallback).
-    const layout = view && !doc.fallbackUrl && !frame?.fallbackUrl
-        ? computePreviewRulers(box, { width: view.width, height: view.height })
-        : null;
     const rulers = viewSettings.showRulers ? layout : null;
     const showGuideStrip = !!layout && !viewSettings.showRulers && !!guides.showButtons;
     const canTogglePlayback = !doc.fallbackUrl && sequence.frames.length > 1;
@@ -92,14 +101,11 @@ export function Panel_Preview() {
 
                     {(doc.kind === 'sprite-json' || doc.kind === 'sequence') && (
                         <div className="flex items-center gap-2">
-                            <Label className="text-xs" htmlFor="editor-grouping-select">Grouping</Label>
-                            <Select
-                                value={doc.groupingMode}
-                                onValueChange={(value) => {
-                                    regroup(value as GroupingMode);
-                                    selectSequence('seq-0');
-                                }}
-                            >
+                            <Label className="text-xs" htmlFor="editor-grouping-select">
+                                Grouping
+                            </Label>
+
+                            <Select value={doc.groupingMode} onValueChange={(value) => { regroup(value as GroupingMode); selectSequence('seq-0'); }}>
                                 <SelectTrigger id="editor-grouping-select" size="sm" className="min-w-44">
                                     <SelectValue />
                                 </SelectTrigger>
@@ -120,25 +126,23 @@ export function Panel_Preview() {
             )}
 
             <div
-                data-guides-root
                 className="flex-1 min-h-0 grid"
+                data-guides-root
                 style={{
                     gridTemplateColumns: rulers ? `${RULER_SIZE}px minmax(0,1fr)` : "minmax(0,1fr)",
                     gridTemplateRows: rulers || showGuideStrip ? `${RULER_SIZE}px minmax(0,1fr)` : "minmax(0,1fr)",
                 }}
             >
-                {rulers && (
-                    <>
-                        <GuidesCornerButton />
-                        <div className="relative min-w-0 h-full">
-                            <PreviewRulerX layout={rulers} />
-                            <div className="absolute top-0 left-0 z-10">
-                                <GuidesVisibilityButton />
-                            </div>
+                {rulers && (<>
+                    <GuidesCornerButton />
+                    <div className="relative min-w-0 h-full">
+                        <PreviewRulerX layout={rulers} />
+                        <div className="absolute top-0 left-0 z-10">
+                            <GuidesVisibilityButton />
                         </div>
-                        <PreviewRulerY layout={rulers} />
-                    </>
-                )}
+                    </div>
+                    <PreviewRulerY layout={rulers} />
+                </>)}
 
                 {showGuideStrip && (
                     <div className="col-span-full">
