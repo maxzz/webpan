@@ -10,20 +10,20 @@ export function isGroupingMode(value: unknown): value is GroupingMode {
     return value === 'A' || value === 'B' || value === 'C';
 }
 
-export interface Size {
+export type Size = {
     w: number;
     h: number;
-}
+};
 
-export interface Rect {
+export type Rect = {
     x: number;
     y: number;
     w: number;
     h: number;
-}
+};
 
 /** One frame entry of a PixiJS/TexturePacker spritesheet JSON. */
-export interface PixiFrame {
+export type PixiFrame = {
     name: string;
     frame: Rect;
     rotated: boolean;
@@ -31,13 +31,13 @@ export interface PixiFrame {
     spriteSourceSize: Rect;
     sourceSize: Size;
     durationMs?: number; // Aseprite-style "duration"; absent when the JSON has none
-}
+};
 
-export interface PixiSheet {
+export type PixiSheet = {
     frames: PixiFrame[];
     metaImage?: string;
     metaSize?: Size;
-}
+};
 
 export type DocumentKind = 'animated' | 'animated-fallback' | 'sprite-json' | 'sprite-grid' | 'sequence' | 'still';
 
@@ -47,7 +47,7 @@ export type DocumentKind = 'animated' | 'animated-fallback' | 'sprite-json' | 's
  * - `rect` set: sub-rect of a still/sprite-sheet Blob (`blobKey`), optionally rotated/trimmed.
  * - neither: whole still image identified by `blobKey`.
  */
-export interface RawFrameSpec {
+export type RawFrameSpec = {
     id: string;
     name: string;
     durationMs: number;
@@ -60,24 +60,24 @@ export interface RawFrameSpec {
     trimmed?: boolean;
     spriteSourceSize?: Rect;
     sourceSize?: Size;
-}
+};
 
-export interface StoredBlobRef {
+export type StoredBlobRef = {
     key: string;
     name: string;
     type: string;
-}
+};
 
 export type GuideAxis = 'horizontal' | 'vertical';
 
 /** Preview ruler guides in image pixels: `horizontal` holds y positions, `vertical` holds x positions. */
-export interface StoredGuides {
+export type StoredGuides = {
     horizontal: number[];
     vertical: number[];
     locked: boolean; // Existing guides can't be moved or removed; new ones can still be added
     visible?: boolean;     // Absent = shown. Independent of whether the rulers are visible.
     showButtons?: boolean; // Absent = hidden. Lock/eye/close strip used while rulers are off.
-}
+};
 
 /** Which neighbouring frames the preview shows as onion skins. */
 export type OnionSkinMode = 'off' | 'backward' | 'forward' | 'both';
@@ -86,7 +86,7 @@ export function isOnionSkinMode(value: unknown): value is OnionSkinMode {
     return value === 'off' || value === 'backward' || value === 'forward' || value === 'both';
 }
 
-export interface StoredDocument {
+export type StoredDocument = {
     id: string;
     title: string;
     kind: DocumentKind;
@@ -103,12 +103,12 @@ export interface StoredDocument {
     loopCount?: number;
     guides?: StoredGuides;
     onionSkin?: OnionSkinMode; // Absent = off
-}
+};
 
 // ---------------------------------------------------------------------------
 // Runtime (non-serializable) forms
 
-export interface RuntimeFrame {
+export type RuntimeFrame = {
     id: string;
     name: string;
     durationMs: number;
@@ -125,15 +125,15 @@ export interface RuntimeFrame {
     patchCanvas?: HTMLCanvasElement | null;
     patchX?: number;
     patchY?: number;
-}
+};
 
-export interface Sequence {
+export type Sequence = {
     id: string;
     name: string;
     frames: RuntimeFrame[];
-}
+};
 
-export interface PlayerDocument {
+export type PlayerDocument = {
     id: string;
     title: string;
     kind: DocumentKind;
@@ -142,9 +142,9 @@ export interface PlayerDocument {
     sequences: Sequence[];
     activeSequenceId: string;
     fallbackUrl: string | null;
-}
+};
 
-export interface PlaybackState {
+export type PlaybackState = {
     frameIndex: number;
     isPlaying: boolean;
     speed: number;
@@ -155,7 +155,7 @@ export interface PlaybackState {
     loopCount?: number;
     /** Full passes completed since last manual navigation / play restart. */
     completedPasses?: number;
-}
+};
 
 export function defaultPlayback(sequenceId: string, loopCount = 0): PlaybackState {
     return { frameIndex: 0, isPlaying: false, speed: 1, loop: loopCount !== 1, loopCount, completedPasses: 0, sequenceId, accMs: 0 };
