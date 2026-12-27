@@ -1,20 +1,20 @@
 import { type Rect, type Size } from "@/components/2-main/editor/0-model/0-types";
 import { type SpriteLayout } from "./1-sprite-layout";
 
-interface SpriteJsonFrame {
+type SpriteJsonFrame = {
     frame: Rect;
     rotated: boolean;
     trimmed: boolean;
     spriteSourceSize: Rect;
     sourceSize: Size;
     duration: number; // ms, as written by Aseprite
-}
+};
 
-export interface SpriteJson {
+export type SpriteJson = {
     frames: Record<string, SpriteJsonFrame>;
     animations: Record<string, string[]>; // PixiJS: Spritesheet.animations
     meta: { app: string; version: string; image: string; format: string; size: Size; scale: string; };
-}
+};
 
 /**
  * Sheet description in the TexturePacker "JSON Hash" format, the one PixiJS loads natively.

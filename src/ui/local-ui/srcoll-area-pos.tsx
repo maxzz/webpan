@@ -1,13 +1,13 @@
 import { useRef, useEffect } from "react"; //copilot: 'How to preserve scroll position of shadcn ScrollArea'
 import { ScrollArea2 } from "../shadcn/scroll-area";
 
-interface PreserveScrollAreaProps {
+type PreserveScrollAreaProps = {
     children: React.ReactNode;
     className?: string;
     fullHeight?: boolean;
     fixedWidth?: boolean;
     storage: PositionStorage;
-}
+};
 
 export function PreserveScrollArea({ storage, ...rest }: PreserveScrollAreaProps) {
     const scrollRef = useRef<HTMLDivElement>(null);

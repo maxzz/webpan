@@ -16,12 +16,12 @@ export const previewBoxSize = proxy({ width: 0, height: 0 });
 
 export type RulerTickKind = 'major' | 'mid' | 'minor';
 
-export interface RulerTick {
+export type RulerTick = {
     value: number;         // image px
     kind: RulerTickKind;
-}
+};
 
-export interface RulerLayout {
+export type RulerLayout = {
     scale: number;     // displayed px per image px (never upscaled)
     originX: number;   // px, left edge of the image inside the preview cell
     originY: number;   // px, top edge of the image inside the preview cell
@@ -32,7 +32,7 @@ export interface RulerLayout {
     step: number;      // image px between numbered ticks
     ticksX: RulerTick[];
     ticksY: RulerTick[];
-}
+};
 
 /** Image size is the drawn canvas size; the element is object-contain centered inside the padded cell. */
 export function computePreviewRulers(box: { width: number; height: number; }, image: { width: number; height: number; }): RulerLayout | null {

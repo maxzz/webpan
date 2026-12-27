@@ -5,14 +5,14 @@ import { type GifDither } from "../9-types-export";
 
 type Rgb = [number, number, number];
 
-export interface GifWriterOptions {
+export type GifWriterOptions = {
     width: number;
     height: number;
     repeat: number; // -1 = play once, 0 = forever, N = value stored in the NETSCAPE block
     colors: number;
     dither: GifDither;
     transparent: boolean;
-}
+};
 
 const ALPHA_THRESHOLD = 128;
 

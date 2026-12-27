@@ -23,10 +23,10 @@ function isWelcomeTransition(value: unknown): value is WelcomeTransition {
 /** Default Pixi-spritesheet grouping for newly opened files (see editor/0-model). */
 export type PlayerGroupingMode = 'A' | 'B' | 'C';
 
-export interface PlayerDefaults {
+export type PlayerDefaults = {
     groupingMode: PlayerGroupingMode; // A: by prefix, B: single natural-sorted, C: JSON order
     defaultFrameDurationMs: number;   // Used when a source provides no frame durations
-}
+};
 
 function isPlayerGroupingMode(value: unknown): value is PlayerGroupingMode {
     return value === 'A' || value === 'B' || value === 'C';
@@ -49,7 +49,7 @@ function getValidPlayerDefaults(value: unknown): PlayerDefaults {
     };
 }
 
-export interface AppSettings {
+export type AppSettings = {
     theme: ThemeMode;            // Theme mode
     showWelcome: boolean;        // Show the Welcome page at startup
     welcomeTransition: WelcomeTransition; // Transition between the Welcome and main pages
@@ -58,7 +58,7 @@ export interface AppSettings {
     panelSizes: PanelSizes;      // ResizablePanelGroup panel sizes
     expandedSections: string[];  // Expanded accordion sections by name
     playerDefaults: PlayerDefaults; // Animation-player defaults (editor/)
-}
+};
 
 const DEFAULT_SETTINGS: AppSettings = {
     theme: 'light',

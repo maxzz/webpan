@@ -15,11 +15,11 @@ import { spriteJson } from "../encoders/7-sprite-json";
 import { exportGifOptionsAtom, exportSpriteOptionsAtom, exportWebpOptionsAtom } from "./0-export-atoms";
 import { exportCanEmitAtom, exportFileNameAtom, exportFramesAtom, exportOutputAtom, exportProgressAtom, exportSizeAtom, exportSpriteLayoutAtom } from "./1-export-derived-atoms";
 
-interface JobContext {
+type JobContext = {
     get: Getter;
     signal: AbortSignal;
     onProgress: (value: number) => void;
-}
+};
 
 const abortControllerAtom = atom<AbortController | null>(null);
 

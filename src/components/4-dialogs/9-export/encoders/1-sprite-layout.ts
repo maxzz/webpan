@@ -1,13 +1,13 @@
 import { type Size } from "@/components/2-main/editor/0-model/0-types";
 import { type SpriteOptions } from "../9-types-export";
 
-export interface SpriteLayout {
+export type SpriteLayout = {
     columns: number;
     rows: number;
     width: number;
     height: number;
     cells: { x: number; y: number; }[]; // Top-left corner of each frame's cell, row by row
-}
+};
 
 /** Smallest box that holds every frame. */
 export function maxFrameSize(frames: readonly { width: number; height: number; }[]): Size {

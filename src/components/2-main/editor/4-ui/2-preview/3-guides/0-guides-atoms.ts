@@ -40,10 +40,10 @@ function writeGuides(get: Getter, set: Setter, docId: string, guides: StoredGuid
 
 type GuidePositions = Pick<StoredGuides, 'horizontal' | 'vertical'>;
 
-interface GuidesHistory {
+type GuidesHistory = {
     past: GuidePositions[];
     future: GuidePositions[];
-}
+};
 
 const guidesHistoryAtom = atom<Record<string, GuidesHistory>>({});
 
@@ -148,14 +148,14 @@ export const clearGuidesAtom = atom(null, (_get, set, axis?: GuideAxis) => {
 // ---------------------------------------------------------------------------
 // Drag in progress. `index` is null while creating a new guide from a ruler.
 
-export interface GuideDrag {
+export type GuideDrag = {
     axis: GuideAxis;
     index: number | null;
     pos: number;        // image px, snapped
     removing: boolean;  // pointer is over the guide's own ruler (or past it)
     cursorX: number;    // px, pointer inside the preview cell, for the position label
     cursorY: number;
-}
+};
 
 export const guideDragAtom = atom<GuideDrag | null>(null);
 

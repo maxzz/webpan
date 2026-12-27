@@ -27,12 +27,12 @@ import { collectDroppedFiles, getDirectoryHandle, getFileHandle, isAbortError, o
 export type OpenDestination = AddDocumentsDestination;
 export type StillsInterpretation = 'sequence' | 'tabs';
 
-export interface ParsedJson {
+export type ParsedJson = {
     item: FileItem;
     sheet: PixiSheet;
-}
+};
 
-export interface PreparedOpen {
+export type PreparedOpen = {
     animated: FileItem[];
     stills: FileItem[];
     parsedJsons: ParsedJson[];
@@ -40,11 +40,11 @@ export interface PreparedOpen {
     others: FileItem[];
     sizes: Map<File, { w: number; h: number; }>;
     sameSizeGroup: FileItem[];
-}
+};
 
 //---------------------------------------------------------------------------
 
-export interface PendingOpen {
+export type PendingOpen = {
     files: File[];
     prep: PreparedOpen;
     destination: OpenDestination;
@@ -63,7 +63,7 @@ export interface PendingOpen {
     needsGridConfirm: boolean;
     needsGrouping: boolean;
     summary: string[];
-}
+};
 
 export const pendingOpenAtom = atom<PendingOpen | null>(null);
 
@@ -258,12 +258,12 @@ function pendingNeedsDialog(pending: PendingOpen): boolean {
 // ---------------------------------------------------------------------------
 // Materialize a confirmed (or direct) open into stored+runtime documents.
 
-interface DocDraft {
+type DocDraft = {
     stored: StoredDocument;
     blobs: Map<string, Blob>;
     handles: StoredHandleEntry[];
     blobCounter: number;
-}
+};
 
 function newDraft(title: string, kind: DocumentKind, groupingMode: GroupingMode): DocDraft {
     const id = newId();

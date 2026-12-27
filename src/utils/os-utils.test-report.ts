@@ -1,11 +1,11 @@
 // Test report generator for getFilenameAndExt()
 import { getFilenameAndExt } from './os-utils';
 
-interface TestCase {
+type TestCase = {
     description: string;
     input: string;
     expected: [string, string];
-}
+};
 
 // ANSI color codes
 const colors = {

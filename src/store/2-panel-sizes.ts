@@ -1,9 +1,9 @@
 import { type Layout } from 'react-resizable-panels';
 
-export interface PanelSizes {
+export type PanelSizes = {
     horizontal: Layout;
     vertical: Layout;
-}
+};
 
 export function getValidPanelSizes(parsedSizes?: unknown): PanelSizes {
     const defaultHorizontal = { left: 30, right: 70 };

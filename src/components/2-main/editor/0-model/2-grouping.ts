@@ -1,10 +1,10 @@
 import { type GroupingMode, type RawFrameSpec } from "./0-types";
 
-export interface SequenceSpec {
+export type SequenceSpec = {
     id: string;
     name: string;
     frames: RawFrameSpec[];
-}
+};
 
 const naturalCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 

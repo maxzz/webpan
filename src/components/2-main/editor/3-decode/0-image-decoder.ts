@@ -3,24 +3,24 @@
 // back to plain <img> playback. Local structural types avoid depending on
 // TS DOM lib coverage for ImageDecoder across TS versions.
 
-export interface DecodedAnimationFrame {
+export type DecodedAnimationFrame = {
     bitmap: ImageBitmap;
     durationMs: number;
     width: number;
     height: number;
-}
+};
 
-interface ImageDecodeResultLike {
+type ImageDecodeResultLike = {
     image: unknown;
     complete: boolean;
-}
+};
 
-interface ImageDecoderLike {
+type ImageDecoderLike = {
     completed?: Promise<unknown>;
     metadata?: { frameCount?: number } | null;
     decode: (options?: { frameIndex?: number }) => Promise<ImageDecodeResultLike>;
     close?: () => void;
-}
+};
 
 type ImageDecoderCtor = new (options: Record<string, unknown>) => ImageDecoderLike;
 
@@ -36,11 +36,11 @@ export function hasImageDecoder(): boolean {
     return getImageDecoderCtor() !== null;
 }
 
-export interface AnimatedProbe {
+export type AnimatedProbe = {
     frameCount: number;
     width: number;
     height: number;
-}
+};
 
 /** Metadata-only probe (no per-frame decode); null when unavailable/unsupported. */
 export async function probeAnimatedImage(blob: Blob): Promise<AnimatedProbe | null> {

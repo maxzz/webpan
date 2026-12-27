@@ -1,9 +1,9 @@
 /** Last confirmed sprite-grid layout, keyed by sheet size (`1024x1024`). */
 
-export interface GridLayout {
+export type GridLayout = {
     cols: number;
     rows: number;
-}
+};
 
 export type GridLayoutMap = Record<string, GridLayout>;
 

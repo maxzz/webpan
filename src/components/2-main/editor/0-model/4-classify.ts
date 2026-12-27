@@ -1,18 +1,18 @@
 import { type PixiSheet } from "./0-types";
 
-export interface FileItem {
+export type FileItem = {
     file: File;
     name: string;
     ext: string;
     mime: string;
-}
+};
 
-export interface ClassifiedFiles {
+export type ClassifiedFiles = {
     animated: FileItem[];
     stills: FileItem[];
     jsons: FileItem[];
     others: FileItem[];
-}
+};
 
 const IMAGE_EXTS = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'avif', 'bmp', 'svg']);
 const ANIMATED_EXTS = new Set(['gif', 'apng']);

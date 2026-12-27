@@ -13,11 +13,11 @@ import { paintFrameThumbnail } from "../../3-decode/2-frame-thumbs";
 import { activeOnionModeAtom, onionSkinAvailableAtom } from "../2-preview/4-onion-skin/a-0-onion-skin-atoms";
 import { onionSkinSettings } from "../2-preview/4-onion-skin/8-onion-skin-local-storage";
 
-interface FilmstripThumbVisual {
+type FilmstripThumbVisual = {
     isActive: boolean;
     isPlaying: boolean;
     isDimmed: boolean;
-}
+};
 
 // Memoized: a selection change would otherwise re-render every thumbnail.
 export const FilmstripThumb = memo(

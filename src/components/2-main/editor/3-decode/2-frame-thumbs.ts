@@ -1,11 +1,11 @@
 import { type RuntimeFrame } from "../0-model/0-types";
 import { bitmapToPngBlob, canvasToPngBlob } from "./1-sprite-slice";
 
-export interface FrameView {
+export type FrameView = {
     source: HTMLCanvasElement | OffscreenCanvas | ImageBitmap | null;
     width: number;
     height: number;
-}
+};
 
 /**
  * The drawable representation of a frame for the current view mode:

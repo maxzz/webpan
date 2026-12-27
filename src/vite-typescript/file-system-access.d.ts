@@ -2,9 +2,9 @@
 // browser-fs-access ships its own FileSystemHandle types, but they are module
 // exports rather than globals, so app code still needs these.
 
-interface FileSystemHandlePermissionDescriptor {
+type FileSystemHandlePermissionDescriptor = {
     mode?: 'read' | 'readwrite';
-}
+};
 
 interface FileSystemHandle {
     readonly kind: 'file' | 'directory';

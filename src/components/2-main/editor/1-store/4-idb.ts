@@ -19,21 +19,21 @@ const FS_META_STORE = 'fs-meta';
 
 export type FsMetaKey = 'last-directory' | 'save-png' | 'save-zip';
 
-export interface StoredHandleEntry {
+export type StoredHandleEntry = {
     key: string;
     handle: FileSystemFileHandle;
     directoryHandle?: FileSystemDirectoryHandle;
-}
+};
 
-interface StoredBlobEntry {
+type StoredBlobEntry = {
     key: string;
     blob: Blob;
-}
+};
 
-interface FsMetaEntry {
+type FsMetaEntry = {
     key: FsMetaKey;
     handle: FileSystemHandle;
-}
+};
 
 let dbPromise: Promise<IDBDatabase> | null = null;
 

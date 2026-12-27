@@ -6,14 +6,14 @@ const STORAGE_ID = "webpan__preview-view__v1.0";
 
 export type GuidesSpan = "area" | "image";
 
-export interface PreviewViewSettings {
+export type PreviewViewSettings = {
     darkBackground: boolean; // Solid dark color around the frame instead of the checkerboard
     checkerboard: boolean;   // Checkerboard behind the frame; when off, frameColor is used
     frameColor: string;      // Custom backdrop color behind the frame (#rrggbb)
     showRulers: boolean;     // Rulers along the left and top edges of the preview area
     guideColor: string;      // Color of the ruler guide lines (#rrggbb)
     guidesSpan: GuidesSpan;  // Guide lines cross the whole preview area or only the image
-}
+};
 
 export const DEFAULT_PREVIEW_VIEW: PreviewViewSettings = {
     darkBackground: false,

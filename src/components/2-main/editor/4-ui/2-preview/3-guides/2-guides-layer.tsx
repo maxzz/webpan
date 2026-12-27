@@ -14,11 +14,11 @@ const AXES: readonly GuideAxis[] = ['horizontal', 'vertical'];
 
 const HIT_SIZE = 7; // px, grab area across the 1px line
 
-interface HairlineSnap {
+type HairlineSnap = {
     dpr: number;
     originX: number;
     originY: number;
-}
+};
 
 /** Guide lines over the preview cell. Must be placed inside the (relative) preview cell. */
 export function GuidesLayer({ layout }: { layout: RulerLayout; }) {

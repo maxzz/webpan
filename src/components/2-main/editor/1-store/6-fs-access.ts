@@ -18,25 +18,25 @@ const PICKER_ID_SAVE_ZIP = 'webpan-save-zip';
 
 export type AccessibleFile = FileWithDirectoryAndFileHandle;
 
-export interface CollectedDrop {
+export type CollectedDrop = {
     files: AccessibleFile[];
     directories: FileSystemDirectoryHandle[];
-}
+};
 
-interface FileSystemEntryLike {
+type FileSystemEntryLike = {
     readonly isFile: boolean;
     readonly isDirectory: boolean;
     readonly name: string;
     readonly fullPath: string;
-}
+};
 
-interface FileSystemFileEntryLike extends FileSystemEntryLike {
+type FileSystemFileEntryLike = FileSystemEntryLike & {
     file(success: (file: File) => void, error?: (err: DOMException) => void): void;
-}
+};
 
-interface FileSystemDirectoryEntryLike extends FileSystemEntryLike {
+type FileSystemDirectoryEntryLike = FileSystemEntryLike & {
     createReader(): { readEntries(success: (entries: FileSystemEntryLike[]) => void, error?: (err: DOMException) => void): void; };
-}
+};
 
 //---------------------------------------------------------------------------
 
@@ -474,14 +474,14 @@ function defineRelativePath(file: File, relativePath: string): void {
 
 //---------------------------------------------------------------------------
 
-export interface SaveBlobOptions {
+export type SaveBlobOptions = {
     blob: Blob | Promise<Blob>;
     fileName: string;
     description: string;
     mimeType: string;
     extensions: string[];
     kind: 'png' | 'zip';
-}
+};
 
 /** Save a blob with the File System Access picker, suggesting the given file name. */
 export async function saveBlobWithPicker(options: SaveBlobOptions): Promise<boolean> {

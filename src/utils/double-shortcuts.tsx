@@ -49,12 +49,12 @@ export const DoubleKeyShortcut = ({ keys, onMatch, timeout = 1000 }: { keys: str
 
 //import React, { useEffect, useState } from "react";
 
-interface DoubleKeyShortcutProps {
+type DoubleKeyShortcutProps = {
     keys: [string, string];
     onSuccess: () => void;
     onFail?: () => void;
     timeout?: number;
-}
+};
 
 export const DoubleKeyShortcutTs: React.FC<DoubleKeyShortcutProps> = ({ keys, onSuccess, onFail, timeout = 2000 }) => {
     const [firstKeyPressed, setFirstKeyPressed] = useState<string | null>(null);
@@ -121,11 +121,11 @@ export default MyComponent;
 //import React, { useEffect, useState } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
 
-interface DoubleShortcutProps {
+type DoubleShortcutProps = {
     firstKey: string;
     secondKey: string;
     onDoubleShortcut: () => void;
-}
+};
 
 const DoubleShortcut3: React.FC<DoubleShortcutProps> = ({ firstKey, secondKey, onDoubleShortcut,
 }) => {

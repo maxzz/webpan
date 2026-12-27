@@ -1,15 +1,15 @@
-export interface RgbaRaster {
+export type RgbaRaster = {
     width: number;
     height: number;
     data: Uint8ClampedArray | Uint8Array;
-}
+};
 
-export interface GridSuggestion {
+export type GridSuggestion = {
     cols: number;
     rows: number;
     /** Quality in 0..1: the weaker of the two axes' mean gutter transparency. */
     score: number;
-}
+};
 
 const MAX_CELLS_PER_AXIS = 32;
 

@@ -1,8 +1,8 @@
 import { type PlaybackState } from "./0-types";
 
-export interface PlaybackFrameTiming {
+export type PlaybackFrameTiming = {
     durationMs: number;
-}
+};
 
 /**
  * Pure playback advance: accumulate `dtMs`, step frames while the accumulated

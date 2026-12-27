@@ -8,7 +8,7 @@ const LEGACY_STORAGE_ID = "webpan__onion-skin__v1.0";
 export type OnionSkinPosition = "front" | "behind";
 export type OnionRawSource = "composited" | "raw";
 
-export interface OnionSkinSettings {
+export type OnionSkinSettings = {
     backwardCount: number;          // Frames shown before the current one
     backwardAll: boolean;           // Reach back to the first frame, ignoring backwardCount
     forwardCount: number;           // Frames shown after the current one
@@ -18,7 +18,7 @@ export interface OnionSkinSettings {
     futureColor: string;            // Tint of later frames (#rrggbb)
     position: OnionSkinPosition;    // Skins over or under the current frame
     rawSource: OnionRawSource;      // In the raw-patch view: composited frames or raw patches at their GIF offsets
-}
+};
 
 export const MAX_ONION_COUNT = 50;
 

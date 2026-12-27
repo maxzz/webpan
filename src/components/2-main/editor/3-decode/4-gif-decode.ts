@@ -41,7 +41,7 @@ function gifCapExceeded(frameCount: number, width: number, height: number, byteL
 // gifuct-js block shapes at runtime are looser than index.d.ts (a frame may
 // have no GCE; the application extension's `blocks` is a numeric-keyed
 // object), so probe/decode read them through these narrow structural views.
-interface GifBlockLike {
+type GifBlockLike = {
     image?: {
         descriptor: { top: number; left: number; width: number; height: number };
     };
@@ -53,7 +53,7 @@ interface GifBlockLike {
         id: string;
         blocks: unknown;
     };
-}
+};
 
 function frameBlocks(parsed: ParsedGif): GifBlockLike[] {
     return (parsed.frames as GifBlockLike[]).filter((f) => !!f?.image);
@@ -82,7 +82,7 @@ function loopCountFromParsed(parsed: ParsedGif): number | null {
     return null;
 }
 
-export interface GifProbe {
+export type GifProbe = {
     frameCount: number;
     width: number;
     height: number;
@@ -92,7 +92,7 @@ export interface GifProbe {
     disposals: number[];
     /** Non-null when a safety cap rejects extraction (reason is user-facing). */
     overCapReason: string | null;
-}
+};
 
 function probeParsedGif(parsed: ParsedGif, byteLength: number): GifProbe | null {
     const width = parsed.lsd?.width ?? 0;
@@ -146,7 +146,7 @@ export function isGifRef(name: string, type: string): boolean {
     return /\.gif$/i.test(name) || type.toLowerCase() === 'image/gif';
 }
 
-export interface GifPatchFrame {
+export type GifPatchFrame = {
     x: number;
     y: number;
     w: number;
@@ -155,19 +155,19 @@ export interface GifPatchFrame {
     patch: Uint8ClampedArray;
     delayMs: number;
     disposal: number;
-}
+};
 
-export interface DecodedGifFrame extends GifPatchFrame {
+export type DecodedGifFrame = GifPatchFrame & {
     /** Full logical-screen RGBA frame after compositing this patch. */
     composited: Uint8ClampedArray;
-}
+};
 
-export interface DecodedGif {
+export type DecodedGif = {
     width: number;
     height: number;
     loopCount: number | null;
     frames: DecodedGifFrame[];
-}
+};
 
 function drawPatch(dst: Uint8ClampedArray, width: number, height: number, frame: GifPatchFrame): void {
     const { x, y, w, h, patch } = frame;

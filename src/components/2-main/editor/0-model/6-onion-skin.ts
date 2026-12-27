@@ -2,20 +2,20 @@ import { type OnionSkinMode } from "./0-types";
 
 export type OnionSide = 'past' | 'future';
 
-export interface OnionLayer {
+export type OnionLayer = {
     index: number;
     side: OnionSide;
     opacity: number; // 0..1
-}
+};
 
 /** Frames per direction; `all` reaches the first/last frame regardless of `count`. */
-export interface OnionRange {
+export type OnionRange = {
     backwardCount: number;
     backwardAll: boolean;
     forwardCount: number;
     forwardAll: boolean;
     maxOpacity: number; // 0..1
-}
+};
 
 /**
  * Onion skin layers around `frameIndex`, in paint order: furthest first, so the
