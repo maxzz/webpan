@@ -37,10 +37,14 @@ export function ensurePlaybackForDocument(doc: PlayerDocument): void {
     }
 }
 
-export const activePlaybackAtom = atom<PlaybackState | null>((get) => {
-    const id = get(activeDocumentIdAtom);
-    return id ? get(playbackAtomFor(id)) : null;
-});
+//---------------------------------------------------------------------------
+
+export const activePlaybackAtom = atom<PlaybackState | null>(
+    (get) => {
+        const id = get(activeDocumentIdAtom);
+        return id ? get(playbackAtomFor(id)) : null;
+    }
+);
 
 /**
  * Frames panel view mode (header checkbox next to "Frames"): true (default)
@@ -52,88 +56,112 @@ export const compositedFramesAtom = atom(true);
 // ---------------------------------------------------------------------------
 // Active-document playback write atoms (used directly as onClick handlers).
 
-export const togglePlayAtom = atom(null, (get, set) => {
-    const id = get(activeDocumentIdAtom);
-    if (!id) return;
-    const frames = get(activeSequenceAtom)?.frames ?? [];
-    set(playbackAtomFor(id), (prev) => {
-        // Pressing play after a finite-loop GIF played to completion (paused
-        // on the last frame, all passes spent) restarts from the beginning.
-        let restart: Partial<PlaybackState> = {};
-        if (!prev.isPlaying && frames.length > 0 && prev.frameIndex >= frames.length - 1) {
-            const finitePasses = prev.loop ? (prev.loopCount ?? 0) : 1;
-            if (finitePasses > 0 && (prev.completedPasses ?? 0) >= finitePasses) {
-                restart = { frameIndex: 0, completedPasses: 0 };
+export const togglePlayAtom = atom(
+    null,
+    (get, set) => {
+        const id = get(activeDocumentIdAtom);
+        if (!id) return;
+        const frames = get(activeSequenceAtom)?.frames ?? [];
+        set(playbackAtomFor(id), (prev) => {
+            // Pressing play after a finite-loop GIF played to completion (paused
+            // on the last frame, all passes spent) restarts from the beginning.
+            let restart: Partial<PlaybackState> = {};
+            if (!prev.isPlaying && frames.length > 0 && prev.frameIndex >= frames.length - 1) {
+                const finitePasses = prev.loop ? (prev.loopCount ?? 0) : 1;
+                if (finitePasses > 0 && (prev.completedPasses ?? 0) >= finitePasses) {
+                    restart = { frameIndex: 0, completedPasses: 0 };
+                }
             }
-        }
-        return { ...prev, ...restart, isPlaying: !prev.isPlaying, accMs: 0 };
-    });
-});
+            return { ...prev, ...restart, isPlaying: !prev.isPlaying, accMs: 0 };
+        });
+    }
+);
 
-export const setPlayingAtom = atom(null, (get, set, playing: boolean) => {
-    const id = get(activeDocumentIdAtom);
-    if (!id) return;
-    set(playbackAtomFor(id), (prev) => ({ ...prev, isPlaying: playing, accMs: 0 }));
-});
+export const setPlayingAtom = atom(
+    null,
+    (get, set, playing: boolean) => {
+        const id = get(activeDocumentIdAtom);
+        if (!id) return;
+        set(playbackAtomFor(id), (prev) => ({ ...prev, isPlaying: playing, accMs: 0 }));
+    }
+);
 
-export const stepFrameAtom = atom(null, (get, set, delta: number) => {
-    const id = get(activeDocumentIdAtom);
-    const frames = get(activeSequenceAtom)?.frames ?? [];
-    if (!id || frames.length === 0) return;
-    set(playbackAtomFor(id), (prev) => ({
-        ...prev,
-        isPlaying: false,
-        accMs: 0,
-        completedPasses: 0,
-        frameIndex: clampFrameIndex(prev.frameIndex + delta, frames.length),
-    }));
-});
+export const stepFrameAtom = atom(
+    null,
+    (get, set, delta: number) => {
+        const id = get(activeDocumentIdAtom);
+        const frames = get(activeSequenceAtom)?.frames ?? [];
+        if (!id || frames.length === 0) return;
+        set(playbackAtomFor(id), (prev) => ({
+            ...prev,
+            isPlaying: false,
+            accMs: 0,
+            completedPasses: 0,
+            frameIndex: clampFrameIndex(prev.frameIndex + delta, frames.length),
+        }));
+    }
+);
 
-export const setFrameIndexAtom = atom(null, (get, set, index: number) => {
-    const id = get(activeDocumentIdAtom);
-    const frames = get(activeSequenceAtom)?.frames ?? [];
-    if (!id) return;
-    set(playbackAtomFor(id), (prev) => ({ ...prev, frameIndex: clampFrameIndex(index, frames.length), accMs: 0, completedPasses: 0 }));
-});
+export const setFrameIndexAtom = atom(
+    null,
+    (get, set, index: number) => {
+        const id = get(activeDocumentIdAtom);
+        const frames = get(activeSequenceAtom)?.frames ?? [];
+        if (!id) return;
+        set(playbackAtomFor(id), (prev) => ({ ...prev, frameIndex: clampFrameIndex(index, frames.length), accMs: 0, completedPasses: 0 }));
+    }
+);
 
 /** Timeline scrub: jump to `index` and stop playback so the clicked frame stays put. */
-export const scrubFrameAtom = atom(null, (get, set, index: number) => {
-    const id = get(activeDocumentIdAtom);
-    const frames = get(activeSequenceAtom)?.frames ?? [];
-    if (!id) return;
-    set(playbackAtomFor(id), (prev) => ({
-        ...prev,
-        isPlaying: false,
-        frameIndex: clampFrameIndex(index, frames.length),
-        accMs: 0,
-        completedPasses: 0,
-    }));
-});
+export const scrubFrameAtom = atom(
+    null,
+    (get, set, index: number) => {
+        const id = get(activeDocumentIdAtom);
+        const frames = get(activeSequenceAtom)?.frames ?? [];
+        if (!id) return;
+        set(playbackAtomFor(id), (prev) => ({
+            ...prev,
+            isPlaying: false,
+            frameIndex: clampFrameIndex(index, frames.length),
+            accMs: 0,
+            completedPasses: 0,
+        }));
+    }
+);
 
-export const setSpeedAtom = atom(null, (get, set, speed: number) => {
-    const id = get(activeDocumentIdAtom);
-    if (!id) return;
-    const clamped = Math.min(4, Math.max(0.1, speed));
-    set(playbackAtomFor(id), (prev) => ({ ...prev, speed: clamped }));
-});
+export const setSpeedAtom = atom(
+    null,
+    (get, set, speed: number) => {
+        const id = get(activeDocumentIdAtom);
+        if (!id) return;
+        const clamped = Math.min(4, Math.max(0.1, speed));
+        set(playbackAtomFor(id), (prev) => ({ ...prev, speed: clamped }));
+    }
+);
 
-export const toggleLoopAtom = atom(null, (get, set) => {
-    const id = get(activeDocumentIdAtom);
-    if (!id) return;
-    // The Repeat toggle overrides the file's loop count: on = loop forever,
-    // off = a single pass. Pass counting restarts either way.
-    set(playbackAtomFor(id), (prev) =>
-        prev.loop
-            ? { ...prev, loop: false, loopCount: 1, completedPasses: 0 }
-            : { ...prev, loop: true, loopCount: 0, completedPasses: 0 });
-});
+export const toggleLoopAtom = atom(
+    null,
+    (get, set) => {
+        const id = get(activeDocumentIdAtom);
+        if (!id) return;
+        // The Repeat toggle overrides the file's loop count: on = loop forever,
+        // off = a single pass. Pass counting restarts either way.
+        set(playbackAtomFor(id), (prev) =>
+            prev.loop
+                ? { ...prev, loop: false, loopCount: 1, completedPasses: 0 }
+                : { ...prev, loop: true, loopCount: 0, completedPasses: 0 });
+    }
+);
 
-export const selectSequenceAtom = atom(null, (get, set, sequenceId: string) => {
+export const selectSequenceAtom = atom(
+    null, 
+    (get, set, sequenceId: string) => {
     const id = get(activeDocumentIdAtom);
     if (!id) return;
     set(setActiveSequenceInDocAtom, sequenceId);
     set(playbackAtomFor(id), (prev) => ({ ...prev, sequenceId, frameIndex: 0, accMs: 0, isPlaying: false, completedPasses: 0 }));
-});
+}
+);
 
 // ---------------------------------------------------------------------------
 // rAF ticker: mounted by subscribing anywhere (Editor root does). Advances
