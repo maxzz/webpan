@@ -5,7 +5,7 @@ import { playerTickerAtom } from "../../1-store/1-player-atoms";
 import { restoreDocumentsAtom } from "../../1-store/5-restore";
 import { OpenConfirmDialog } from "@/components/4-dialogs/2-dialog-open/0-open-confirm-dialog";
 import { TabsBar } from "../1-tabs-bar/0-all-tabs-bar";
-import { Panel_Preview } from "../2-preview/0-all-preview";
+import { Panel_Preview } from "../2-preview/0-view/0-all-preview";
 import { guidesShortcutsAtom } from "../2-preview/3-guides/5-guides-shortcuts";
 import { onionSkinShortcutsAtom } from "../2-preview/4-onion-skin/a-1-onion-skin-shortcuts";
 import { Panel_Navigation } from "../3-navigation/0-all-transport";

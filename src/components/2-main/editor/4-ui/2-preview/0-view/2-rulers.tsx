@@ -1,10 +1,10 @@
 import { memo, useLayoutEffect, useRef, useState } from "react";
 import { classNames } from "@/utils";
 
-import { RULER_SIZE, type RulerLayout, type RulerTick } from "../../../../4-dialogs/8-3-options/preview-options/1-preview-layout";
+import { RULER_SIZE, type RulerLayout, type RulerTick } from "../../../../../4-dialogs/8-3-options/preview-options/1-preview-layout";
 import { ContextMenu, ContextMenuTrigger } from "@/ui/shadcn/context-menu";
-import { useGuideDragHandlers } from "./3-guides/1-guides-drag";
-import { GuidesMenuContent } from "./3-guides/3-guides-menu";
+import { useGuideDragHandlers } from "../3-guides/1-guides-drag";
+import { GuidesMenuContent } from "../3-guides/3-guides-menu";
 
 /** Horizontal ruler along the top edge of the preview cell (same column as the image area). Drag down to add a horizontal guide. */
 export const PreviewRulerX = memo(

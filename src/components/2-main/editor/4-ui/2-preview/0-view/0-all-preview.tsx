@@ -8,21 +8,22 @@ import { appSettings } from "@/store/1-ui-settings";
 import { Label } from "@/ui/shadcn/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/shadcn/select";
 
-import { type GroupingMode } from "../../0-model/0-types";
-import { activeDocumentAtom, activeSequenceAtom, regroupActiveDocumentAtom } from "../../1-store/0-documents-atoms";
-import { activePlaybackAtom, compositedFramesAtom, selectSequenceAtom, togglePlayAtom } from "../../1-store/1-player-atoms";
-import { frameView } from "../../3-decode/2-frame-thumbs";
+import { type GroupingMode } from "../../../0-model/0-types";
+import { activeDocumentAtom, activeSequenceAtom, regroupActiveDocumentAtom } from "../../../1-store/0-documents-atoms";
+import { activePlaybackAtom, compositedFramesAtom, selectSequenceAtom, togglePlayAtom } from "../../../1-store/1-player-atoms";
+import { frameView } from "../../../3-decode/2-frame-thumbs";
 import { previewViewSettings } from "@/components/4-dialogs/8-3-options/preview-options/0-preview-view-settings";
 import { PREVIEW_PADDING, RULER_SIZE, computePreviewRulers, previewBoxSize } from "@/components/4-dialogs/8-3-options/preview-options/1-preview-layout";
-import { PreviewRulerX, PreviewRulerY } from "@/components/2-main/editor/4-ui/2-preview/2-rulers";
 import { frameBackdropStyle, previewAreaStyle } from "@/components/4-dialogs/8-3-options/preview-options/3-backdrop-styles";
-import { activeGuidesAtom } from "./3-guides/0-guides-atoms";
-import { GuidesLayer } from "./3-guides/2-guides-layer";
-import { GuidesButtonStrip, GuidesCornerButton, GuidesVisibilityButton } from "./3-guides/3-guides-menu";
-import { GuidePositionDialog } from "./3-guides/4-guide-position-dialog";
-import { onionSkinSettings } from "./4-onion-skin/8-onion-skin-local-storage";
-import { useOnionSkinLayers } from "./4-onion-skin/a-0-onion-skin-atoms";
-import { paintOnionSkinPreview } from "./4-onion-skin/2-paint-onion-skin";
+import { activeGuidesAtom } from "../3-guides/0-guides-atoms";
+import { GuidesLayer } from "../3-guides/2-guides-layer";
+import { GuidesButtonStrip, GuidesCornerButton, GuidesVisibilityButton } from "../3-guides/3-guides-menu";
+import { GuidePositionDialog } from "../3-guides/4-guide-position-dialog";
+import { onionSkinSettings } from "../4-onion-skin/8-onion-skin-local-storage";
+import { useOnionSkinLayers } from "../4-onion-skin/a-0-onion-skin-atoms";
+import { paintOnionSkinPreview } from "../4-onion-skin/2-paint-onion-skin";
+
+import { PreviewRulerX, PreviewRulerY } from "@/components/2-main/editor/4-ui/2-preview/0-view/2-rulers";
 
 export function Panel_Preview() {
     const doc = useAtomValue(activeDocumentAtom);
