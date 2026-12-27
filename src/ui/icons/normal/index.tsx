@@ -22,6 +22,10 @@ export * from "./28-test-tube";
 export * from "./33-run";
 export * from "./33-run-2";
 
+export * from "./34-options-adjustments-horizontal";
+export * from "./34-options-cog-6-tooth";
+export * from "./34-options-cog";
+
 export * from "./editor-manual-fields";
 export * from "./editor-swap-popup";
 export * from "./logos";
