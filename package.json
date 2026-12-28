@@ -36,7 +36,7 @@
         "gifenc": "^1.0.3",
         "gifuct-js": "^2.1.2",
         "jotai": "^3.1.1",
-        "jotai-valtio": "^0.6.0",
+        "jotai-valtio": "^0.6.1",
         "json5": "^2.2.3",
         "jszip": "^3.10.2",
         "lucide-react": "^1.96.0",

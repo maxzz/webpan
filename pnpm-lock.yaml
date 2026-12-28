@@ -48,8 +48,8 @@ importers:
         specifier: ^3.1.1
         version: 3.1.1(@types/react@19.3.4)(react@19.3.1)
       jotai-valtio:
-        specifier: ^0.6.0
-        version: 0.6.0(jotai@3.1.1(@types/react@19.3.4)(react@19.3.1))(valtio@2.3.2(@types/react@19.3.4)(react@19.3.1))
+        specifier: ^0.6.1
+        version: 0.6.1(jotai@3.1.1(@types/react@19.3.4)(react@19.3.1))(valtio@2.3.2(@types/react@19.3.4)(react@19.3.1))
       json5:
         specifier: ^2.2.3
         version: 2.2.3
@@ -2396,11 +2396,11 @@ packages:
     peerDependencies:
       jotai: '>=2.9.0'
 
-  jotai-valtio@0.6.0:
-    resolution: {integrity: sha512-ohn1On9O8dUZRfl04BFdJk1JcFjYmjLV8UZWNNypxpyzrx0nKKqbnu7mvAZjE8430obnqYQX1KRb+4CluFVPeA==}
+  jotai-valtio@0.6.1:
+    resolution: {integrity: sha512-dWQYFIhaNmkMzgdsGjVSUI15iwYvZqYw7ck+VmXWursrwyGJLZG7q+YNSIVf5LDQviX1F0OKZDzK6KfAXu8l8g==}
     peerDependencies:
       jotai: '>=2.0.0'
-      valtio: '>=2.0.0'
+      valtio: ^2.0.0
 
   jotai@3.1.1:
     resolution: {integrity: sha512-OZATUSwNk0hUXpfLyJ8MfWB+nV0a6KeYMTbPKgycteYXB7RzS4wChhJdYM1ZSAxc3s65gK1EIi5gZMhUZdHMWw==}
@@ -5475,7 +5475,7 @@ snapshots:
     dependencies:
       jotai: 3.1.1(@types/react@19.3.4)(react@19.3.1)
 
-  jotai-valtio@0.6.0(jotai@3.1.1(@types/react@19.3.4)(react@19.3.1))(valtio@2.3.2(@types/react@19.3.4)(react@19.3.1)):
+  jotai-valtio@0.6.1(jotai@3.1.1(@types/react@19.3.4)(react@19.3.1))(valtio@2.3.2(@types/react@19.3.4)(react@19.3.1)):
     dependencies:
       jotai: 3.1.1(@types/react@19.3.4)(react@19.3.1)
       valtio: 2.3.2(@types/react@19.3.4)(react@19.3.1)
