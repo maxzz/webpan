@@ -9,17 +9,17 @@ importers:
   .:
     dependencies:
       '@fontsource-variable/geist':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.0.1
+        version: 6.0.1
       '@fontsource-variable/geist-mono':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.0.1
+        version: 6.0.1
       '@fontsource-variable/roboto-condensed':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.0.1
+        version: 6.0.1
       '@fontsource-variable/yanone-kaffeesatz':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.0.1
+        version: 6.0.1
       '@fontsource/assistant':
         specifier: ^6.0.0
         version: 6.0.0
@@ -57,8 +57,8 @@ importers:
         specifier: ^3.10.2
         version: 3.10.2
       lucide-react:
-        specifier: ^1.74.0
-        version: 1.74.0(@types/react@19.3.0)(react@19.3.1)
+        specifier: ^1.96.0
+        version: 1.96.0(@types/react@19.3.0)(react@19.3.1)
       motion:
         specifier: ^14.14.0
         version: 14.14.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -470,17 +470,17 @@ packages:
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
-  '@fontsource-variable/geist-mono@5.3.1':
-    resolution: {integrity: sha512-v56FPkAweNYp/9XlfU2pTs+8nDAKDuP8VGyXty/95BDJjEuGftAY7sWQ58C7iQF2MXM4rL2zGlpzPDIEGJWebw==}
+  '@fontsource-variable/geist-mono@6.0.1':
+    resolution: {integrity: sha512-Co7agl6kVwqt2vxr8w+FNJ00PeGAwctARJOR4zEVJfQwRxIl88ZZ65CmnUhDABkdnWKF3JLh1hLUYXQCiBc8JA==}
 
-  '@fontsource-variable/geist@5.3.1':
-    resolution: {integrity: sha512-s87HOQJ5W0CjbcUleorSPFCZHs/P8i/a3Pl/OWU6U0LAKJAY01HuwVe2JRshu0agZCQnuf8SYDZDp0RuBWN38w==}
+  '@fontsource-variable/geist@6.0.1':
+    resolution: {integrity: sha512-4/ativG71vj54y7bqfHT6PvSzTmKAIQSg8h9ESi0PeSIdCzwrlrcGW/H9P3yE9UkJ3V1ef6U5XSqrZyKzYzgYw==}
 
-  '@fontsource-variable/roboto-condensed@5.3.1':
-    resolution: {integrity: sha512-nekdxeuiXY8yn0BJeqZ59PE/AdLe5fw5RgtcmhD7vUmACiemunqabPQIbu2b6uZAMG01U6cgKzBs5X8qa0X1mA==}
+  '@fontsource-variable/roboto-condensed@6.0.1':
+    resolution: {integrity: sha512-pBglPKRH7U/QSh2lSJYGCwDHfMLGUzxLKroD/9fcqQphexSxiT9vvj8nELJcjAHxaHvt7hkz2lDd8rPlu4dTtg==}
 
-  '@fontsource-variable/yanone-kaffeesatz@5.3.1':
-    resolution: {integrity: sha512-/ERMszHFHNav15hfGYZnnPO5fxjDpyG91E5NfusI6tYT4o0N+2tN7wbEauG11qM6mpepsLPTP/W8yVs1aPRF/g==}
+  '@fontsource-variable/yanone-kaffeesatz@6.0.1':
+    resolution: {integrity: sha512-7KROm3/RRxkh11AVrgB1QNE0+MKV4rpbEdoqTldaf77YqIMv3PyzD2WWypu0xZecpP/WFRixYgM2tVeVunw/5g==}
 
   '@fontsource/assistant@6.0.0':
     resolution: {integrity: sha512-gvNYK6mc9uhYBO5DKxdT2LajhMUhoKDhQe7NIfRL8xBz0wp4ZUJbq/QRTXNvPyTobkZ2ajBS5C+ya0EhrXxoZg==}
@@ -2531,8 +2531,8 @@ packages:
   lru-cache@5.1.1:
     resolution: {integrity: sha512-KpNARQA3Iwv+jTA0utUVVbrh+Jlrr1Fv0e56GGzAFOXN7dk/FviaDW8LHmK52DlcH4WP2n6gI8vN1aesBFgo9w==}
 
-  lucide-react@1.74.0:
-    resolution: {integrity: sha512-A1doIs/1fj1WnPbtIT7WRiM6Kvw5NUg+BtkoOh3Shpr4obwSDVt6WxCEcNH56EWprzuCoKle1OF0RqIkojwL1A==}
+  lucide-react@1.96.0:
+    resolution: {integrity: sha512-ctA7nWIg+xWPGZZDZbvoQuwelmaE0jFLu4NDujKRCLvIH49gV7K/IC0ed+B45YeKo3Gxkd7cEnbups/9k07hhw==}
     peerDependencies:
       '@types/react': '*'
       react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
@@ -3094,11 +3094,11 @@ packages:
     resolution: {integrity: sha512-wXR/dYpcqKmfWpEdZjiKJOwCNFndD0DMnrW/cYjVGttEkBfVgcLFHoNrlj47mjOVic9yyNu65alsgF4NQyTa2g==}
     engines: {node: '>=12.0.0'}
 
-  tldts-core@7.6.8:
-    resolution: {integrity: sha512-CChhaCa8RBvOIB7nSEntIWHyh9OBUr0ZrrBEDRhBf8BqCeXqzZcDQMEArtwdMRPrgWNXNMburI7RbkPnrcaKQg==}
+  tldts-core@7.6.10:
+    resolution: {integrity: sha512-vzgx1/xfJPXPeq9CsQn1iWvAAlwRiMuy62EXUNo8Sxgb5T2BHKhSt0uFLmx0OCTIECZS5qwaRz1IdolM4UneRA==}
 
-  tldts@7.6.8:
-    resolution: {integrity: sha512-ThrKz/7EJkhuYCHG89H9uWdrC22NGdmCVe741AiKpOTqVak56tpcx5U6GZGVS91tpOeuyNkrmlbuV5PumPgNdg==}
+  tldts@7.6.10:
+    resolution: {integrity: sha512-wtF8fVtodOhD/V/JmDIE9HrE1y6tTaLWlCQXHiJ3C7dMEMQqd6QPVMnY4zHlYaLwHZ27vrNSMkb2HAGgPobH7Q==}
     hasBin: true
 
   to-regex-range@5.0.1:
@@ -3688,13 +3688,13 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
-  '@fontsource-variable/geist-mono@5.3.1': {}
+  '@fontsource-variable/geist-mono@6.0.1': {}
 
-  '@fontsource-variable/geist@5.3.1': {}
+  '@fontsource-variable/geist@6.0.1': {}
 
-  '@fontsource-variable/roboto-condensed@5.3.1': {}
+  '@fontsource-variable/roboto-condensed@6.0.1': {}
 
-  '@fontsource-variable/yanone-kaffeesatz@5.3.1': {}
+  '@fontsource-variable/yanone-kaffeesatz@6.0.1': {}
 
   '@fontsource/assistant@6.0.0': {}
 
@@ -5577,7 +5577,7 @@ snapshots:
     dependencies:
       yallist: 3.1.1
 
-  lucide-react@1.74.0(@types/react@19.3.0)(react@19.3.1):
+  lucide-react@1.96.0(@types/react@19.3.0)(react@19.3.1):
     dependencies:
       react: 19.3.1
     optionalDependencies:
@@ -6188,12 +6188,12 @@ snapshots:
       fdir: 6.5.0(picomatch@4.0.7)
       picomatch: 4.0.7
 
-  tldts-core@7.6.8:
+  tldts-core@7.6.10:
     optional: true
 
-  tldts@7.6.8:
+  tldts@7.6.10:
     dependencies:
-      tldts-core: 7.6.8
+      tldts-core: 7.6.10
     optional: true
 
   to-regex-range@5.0.1:
@@ -6204,7 +6204,7 @@ snapshots:
 
   tough-cookie@6.1.1:
     dependencies:
-      tldts: 7.6.8
+      tldts: 7.6.10
     optional: true
 
   ts-easing@0.2.0: {}
