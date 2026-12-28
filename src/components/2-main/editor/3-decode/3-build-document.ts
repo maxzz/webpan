@@ -165,6 +165,16 @@ export function regroupDocument(doc: PlayerDocument, mode: PlayerDocument['group
     return { ...doc, stored, groupingMode: mode, sequences, activeSequenceId };
 }
 
+/** Rename all frames and rebuild the sequences, whose names and order depend on the frame names. */
+export function renameDocumentFrames(doc: PlayerDocument, rename: (name: string) => string): PlayerDocument {
+    const renamed: PlayerDocument = {
+        ...doc,
+        stored: { ...doc.stored, rawFrames: doc.stored.rawFrames.map((spec) => ({ ...spec, name: rename(spec.name) })) },
+        sequences: doc.sequences.map((seq) => ({ ...seq, frames: seq.frames.map((frame) => ({ ...frame, name: rename(frame.name) })) })),
+    };
+    return regroupDocument(renamed, doc.groupingMode);
+}
+
 export function disposeDocument(doc: PlayerDocument): void {
     if (doc.fallbackUrl) {
         URL.revokeObjectURL(doc.fallbackUrl);

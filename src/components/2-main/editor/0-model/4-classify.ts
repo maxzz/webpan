@@ -84,6 +84,9 @@ export function classifyFiles(files: readonly File[]): ClassifiedFiles {
  * 1. `meta.image` basename match, 2. sole still + sole json.
  */
 export function matchAtlasImage(sheet: PixiSheet, stills: readonly FileItem[]): FileItem | null {
+    if (sheet.frames.some((f) => f.file)) {
+        return null; // Every frame has its own image file, so there is no sheet
+    }
     if (sheet.metaImage) {
         const wanted = sheet.metaImage.split(/[\\/]/).pop()?.toLowerCase();
         const hit = stills.find((s) => s.name.toLowerCase() === wanted);
@@ -94,13 +97,18 @@ export function matchAtlasImage(sheet: PixiSheet, stills: readonly FileItem[]): 
     return stills.length === 1 ? stills[0]! : null;
 }
 
+/** Lowercase name of the image file behind a frame. */
+function frameFileKey(frame: PixiSheet['frames'][number]): string {
+    return (frame.file ?? frame.name).toLowerCase();
+}
+
 /** True when every JSON frame name matches a dropped still filename (frames are separate files). */
 export function jsonFramesMatchStills(sheet: PixiSheet, stills: readonly FileItem[]): boolean {
     if (stills.length === 0) {
         return false;
     }
     const names = new Set(stills.map((s) => s.name.toLowerCase()));
-    return sheet.frames.every((f) => names.has(f.name.toLowerCase()));
+    return sheet.frames.every((f) => names.has(frameFileKey(f)));
 }
 
 /** Pixi frames backed by separate still files, in JSON order; null when they do not match. */
@@ -109,5 +117,5 @@ export function matchSeparateFrames(sheet: PixiSheet, stills: readonly FileItem[
         return null;
     }
     const byName = new Map(stills.map((s) => [s.name.toLowerCase(), s]));
-    return sheet.frames.map((f) => byName.get(f.name.toLowerCase())!);
+    return sheet.frames.map((f) => byName.get(frameFileKey(f))!);
 }

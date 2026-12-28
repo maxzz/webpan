@@ -9,6 +9,9 @@ import { type PixiFrame, type PixiSheet, type Rect, type Size } from "./0-types"
  * }
  * A frame may also have "duration" in ms (Aseprite and this app's sprite export).
  * Frame order = JSON insertion order (Object.entries order for string keys).
+ *
+ * Also accepts the "document.json" manifest that this app saves next to separately exported
+ * frames, where "frames" is an array of { file, name, durationMs, width, height }.
  */
 export function parsePixiSheet(input: unknown): PixiSheet {
     if (!input || typeof input !== 'object') {
@@ -16,6 +19,10 @@ export function parsePixiSheet(input: unknown): PixiSheet {
     }
     const root = input as Record<string, unknown>;
     const framesRaw = root['frames'];
+    if (Array.isArray(framesRaw) && framesRaw.length > 0) {
+        const title = root['title'];
+        return { frames: framesRaw.map(parseManifestFrame), ...(typeof title === 'string' && title && { title }) };
+    }
     if (!framesRaw || typeof framesRaw !== 'object' || Array.isArray(framesRaw)) {
         throw new Error('Pixi JSON has no "frames" object.');
     }
@@ -36,6 +43,25 @@ export function parsePixiSheet(input: unknown): PixiSheet {
         : undefined;
 
     return { frames, metaImage, metaSize };
+}
+
+function parseManifestFrame(raw: unknown, index: number): PixiFrame {
+    const entry = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+    const { file, name, durationMs, width, height } = entry;
+    if (typeof file !== 'string' || !file) {
+        throw new Error(`Frame ${index} has no "file".`);
+    }
+    const frame = parseRect({ x: 0, y: 0, w: width, h: height }, file);
+    return {
+        name: typeof name === 'string' && name ? name : file,
+        file,
+        frame,
+        rotated: false,
+        trimmed: false,
+        spriteSourceSize: { ...frame },
+        sourceSize: { w: frame.w, h: frame.h },
+        ...(isPositiveNumber(durationMs) && { durationMs: durationMs as number }),
+    };
 }
 
 function parsePixiFrame(name: string, raw: unknown): PixiFrame {

@@ -31,10 +31,12 @@ export type PixiFrame = {
     spriteSourceSize: Rect;
     sourceSize: Size;
     durationMs?: number; // Aseprite-style "duration"; absent when the JSON has none
+    file?: string;       // Image file of this frame; only in the manifest of exported separate frames
 };
 
 export type PixiSheet = {
     frames: PixiFrame[];
+    title?: string; // Only in the manifest of exported separate frames
     metaImage?: string;
     metaSize?: Size;
 };
