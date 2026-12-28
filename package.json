@@ -17,7 +17,7 @@
         "tailwindcss-plugin-debug-screens-tw4": "^1.0.4",
         "tailwindcss-plugin-overflow-tw4": "^1.0.1",
         "tsx": "^4.23.15",
-        "typescript": "~7.0.2",
+        "typescript": "~7.1.2",
         "upen": "^1.0.2",
         "vite": "^8.3.8",
         "vitest": "^5.1.0"
