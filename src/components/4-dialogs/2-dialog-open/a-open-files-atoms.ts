@@ -333,7 +333,7 @@ async function buildDocuments(pending: PendingOpen): Promise<DocDraft[]> {
         }
         const separate = matchSeparateFrames(sheet, stillsPool);
         if (separate) {
-            const draft = newDraft(item.name, 'sequence', pending.groupingMode);
+            const draft = newDraft(sheet.title ?? item.name, 'sequence', pending.groupingMode);
             draft.stored.rawFrames = separate.map(
                 (still, i) => {
                     const size = prep.sizes.get(still.file) ?? { w: 0, h: 0 };

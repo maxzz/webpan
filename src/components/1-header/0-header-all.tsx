@@ -1,6 +1,6 @@
 import { useAtomValue, useSetAtom } from "jotai";
 import { useSnapshot } from "valtio";
-import { Download } from "lucide-react";
+import { Download, ListOrdered } from "lucide-react";
 import { Button } from "@/ui/shadcn/button";
 import { IconLight, IconDark, IconOptionsCog6Tooth } from "@/ui/icons/normal";
 import { appSettings } from "@/store/1-ui-settings";
@@ -11,6 +11,7 @@ import { AppMenu } from "./1-app-menu";
 import { isOpenOptionsDialogAtom } from "@/components/4-dialogs/8-3-options/9-types-options";
 import { activeDocumentAtom, activeSequenceAtom } from "@/components/2-main/editor/1-store/0-documents-atoms";
 import { openExportDialogAtom } from "@/components/4-dialogs/9-export/export-state/0-export-atoms";
+import { hasFrameSetAtom, isOpenFramesInfoDialogAtom } from "@/components/4-dialogs/10-frames-info/1-frames-info-atoms";
 import { isThemeDark, toggleTheme } from "@/utils/theme-utils";
 
 export function Header() {
@@ -32,11 +33,27 @@ export function Header() {
             </div>
 
             <div className="flex items-center gap-1">
+                <ButtonFramesInfo />
                 <ButtonExport />
                 <ButtonOptions />
                 <ButtonThemeToggle />
             </div>
         </header>
+    );
+}
+
+/** Only shown when the active file is open as a set of frames. */
+function ButtonFramesInfo() {
+    const hasFrameSet = useAtomValue(hasFrameSetAtom);
+    const setIsOpen = useSetAtom(isOpenFramesInfoDialogAtom);
+    if (!hasFrameSet) {
+        return null;
+    }
+
+    return (
+        <Button className="size-6 rounded" variant="ghost" size="icon" onClick={() => setIsOpen(true)} title="Frames information" type="button">
+            <ListOrdered className="size-3.5 stroke-[1.5px]" />
+        </Button>
     );
 }
 

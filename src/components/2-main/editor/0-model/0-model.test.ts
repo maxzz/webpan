@@ -4,7 +4,9 @@ import { buildSequences, framePrefix } from "./2-grouping";
 import { detectGrid, detectGridCandidates, gridRects } from "./3-grid-detect";
 import { baseNameNoExt, classifyFiles, matchAtlasImage, matchSeparateFrames } from "./4-classify";
 import { advancePlayback } from "./5-playback";
-import { type RawFrameSpec } from "./0-types";
+import { commonFramePrefix, isValidFramePrefix, replaceFramePrefix } from "./8-frame-names";
+import { renameDocumentFrames } from "../3-decode/3-build-document";
+import { type RawFrameSpec, type StoredDocument } from "./0-types";
 
 function spec(name: string): RawFrameSpec {
     return { id: name, name, durationMs: 100, width: 8, height: 8, blobKey: 'k' };
@@ -144,6 +146,71 @@ describe('classify/pairing', () => {
         const stills = classifyFiles([new File([''], 'atlas.png'), new File([''], 'f1.png'), new File([''], 'f2.png')]).stills;
         expect(matchAtlasImage(sheet, stills)?.name).toBe('atlas.png');
         expect(matchSeparateFrames(sheet, stills)?.map((f) => f.name)).toEqual(['f1.png', 'f2.png']);
+    });
+});
+
+describe('separate frames manifest', () => {
+    it('pairs frames by "file" and keeps the saved names and durations', () => {
+        const sheet = parsePixiSheet({
+            title: 'hero.gif',
+            frames: [
+                { file: 'frame_0000.png', name: 'hero_0000.gif', durationMs: 40, width: 4, height: 6 },
+                { file: 'frame_0001.png', name: 'hero_0001.gif', durationMs: 90, width: 4, height: 6 },
+            ],
+        });
+        expect(sheet.title).toBe('hero.gif');
+        expect(sheet.frames.map((f) => [f.name, f.durationMs])).toEqual([['hero_0000.gif', 40], ['hero_0001.gif', 90]]);
+
+        const { stills } = classifyFiles([new File([''], 'frame_0001.png'), new File([''], 'frame_0000.png')]);
+        expect(matchSeparateFrames(sheet, stills)?.map((f) => f.name)).toEqual(['frame_0000.png', 'frame_0001.png']);
+        expect(matchAtlasImage(sheet, stills.slice(0, 1))).toBeNull();
+    });
+
+    it('rejects arrays that do not name image files', () => {
+        expect(() => parsePixiSheet({ frames: [] })).toThrow();
+        expect(() => parsePixiSheet({ frames: [{ name: 'a' }] })).toThrow();
+    });
+});
+
+describe('frame prefix', () => {
+    it('finds the shared text without the number and extension', () => {
+        expect(commonFramePrefix(['walk_00.png', 'walk_01.png'])).toBe('walk_');
+        expect(commonFramePrefix(['hero v1.2_0000', 'hero v1.2_0001'])).toBe('hero v1.2_');
+        expect(commonFramePrefix(['a.png', 'a.png'])).toBe('a');
+        expect(commonFramePrefix(['walk_00.png', 'run_00.png'])).toBe('');
+        expect(commonFramePrefix(['1.png', '2.png'])).toBe('');
+        expect(commonFramePrefix([])).toBe('');
+    });
+
+    it('replaces a shared prefix and adds one when nothing is shared', () => {
+        expect(replaceFramePrefix('walk_01.png', 'walk_', 'run-')).toBe('run-01.png');
+        expect(replaceFramePrefix('walk_01.png', '', 'hero_')).toBe('hero_walk_01.png');
+    });
+
+    it('rejects prefixes that would break grouping by prefix', () => {
+        expect(['', '12', '_', ' - '].some(isValidFramePrefix)).toBe(false);
+        expect(['a', 'hero_', '2x', 'герой'].every(isValidFramePrefix)).toBe(true);
+    });
+
+    it('renames stored and runtime frames, and the sequences built from them', () => {
+        const rawFrames = [spec('walk_00'), spec('run_00'), spec('walk_01')];
+        const stored: StoredDocument = {
+            id: 'd', title: 'd', kind: 'sprite-json', groupingMode: 'A', activeSequenceId: 'seq-1',
+            order: 0, createdAt: 0, blobs: [], rawFrames, fallback: false,
+        };
+        const sequences = buildSequences(rawFrames, 'A').map((seq) => ({
+            ...seq,
+            frames: seq.frames.map((f) => ({ ...f, canvas: null, bitmap: null, fallbackUrl: null })),
+        }));
+        const doc = { id: 'd', title: 'd', kind: stored.kind, groupingMode: stored.groupingMode, stored, sequences, activeSequenceId: 'seq-1', fallbackUrl: null };
+
+        const renamed = renameDocumentFrames(doc, (name) => replaceFramePrefix(name, '', 'hero_'));
+        expect(renamed.stored.rawFrames.map((f) => f.name)).toEqual(['hero_walk_00', 'hero_run_00', 'hero_walk_01']);
+        expect(renamed.sequences.map((s) => [s.name, s.frames.map((f) => f.name)])).toEqual([
+            ['hero_run', ['hero_run_00']],
+            ['hero_walk', ['hero_walk_00', 'hero_walk_01']],
+        ]);
+        expect(renamed.activeSequenceId).toBe('seq-1');
     });
 });
 
